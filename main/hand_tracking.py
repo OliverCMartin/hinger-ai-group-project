@@ -33,6 +33,8 @@ class HandTracker:
         if not results.hand_landmarks:
             return None
 
+            #Need to return 63 "Zeroed" landmarks as per the brief
+
         # 21 hand landmarks.
         hand_landmarks = results.hand_landmarks[0]
 
@@ -74,6 +76,7 @@ class HandTracker:
             landmarks.extend([landmark.x, landmark.y, landmark.z])
 
         return landmarks
+#For reference later mediapipe returns 63 features (21 LANDMARKS in X Y Z for 63 features) 
 
     def close(self):
         self.hand.close()
