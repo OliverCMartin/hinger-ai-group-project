@@ -69,11 +69,8 @@ def crop_hand(frame, landmarks):
 
     cropped = frame[y1:y2, x1:x2]
 
-    return cv2.resize(
-        cropped,
-        (IMAGE_SIZE, IMAGE_SIZE),
-        interpolation=cv2.INTER_AREA
-    )
+    return cv2.resize(cropped, (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_AREA)
+
 
 
 def main():
@@ -143,7 +140,7 @@ def main():
             if key == ord("."):
                 break
 
-            # Select a letter.
+            # letter selecting
             if key != 255:
                 pressed_key = chr(key).upper()
 
@@ -178,7 +175,6 @@ def main():
 
                 # Crop the original frame without drawn landmarks.
                 cropped_image = crop_hand(original_frame, landmarks)
-
                 image_path = get_next_filename(selected_letter)
 
                 if cv2.imwrite(str(image_path), cropped_image):
