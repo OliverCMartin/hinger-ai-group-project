@@ -4,6 +4,7 @@
 import cv2
 from knn import knn_prediction, load_dataset
 from hand_tracking import HandTracker
+from collect_images import crop_hand
 
 
 def cam_main():
@@ -30,11 +31,26 @@ def cam_main():
                 print("Could not read camera frame.")
                 break
 
-            #mirror the video.
-            frame = cv2.flip(frame, 1)
+            # original copy of the camra frame
+            original_frame = frame.copy()
 
-            # detect the hand and draw the landmarks on the hand
-            landmarks = tracker.process_frame(frame)
+            #draw the landmarks on the hand
+            display_frame = original_frame.copy()
+            initial_landmarks = tracker.process_frame(display_frame)
+
+            if initial_landmarks is not None:
+
+                # Crop the hand
+                cropped_image = crop_hand(original_frame, initial_landmarks)
+
+                #Extract the landmarks
+                landmarks = tracker.process_frame(cropped_image)
+
+            else:
+                landmarks = None
+
+            #mirror the video
+            display_frame = cv2.flip(display_frame, 1)
 
             '''
             # Print coordinates
@@ -44,16 +60,16 @@ def cam_main():
 
             if landmarks is not None:
 
-                prediction = knn_prediction(data, labels, landmarks, k = 1)
+                prediction = knn_prediction(data, labels, landmarks, k=5)
 
                 if prediction != previous_prediction:
                     print("Predicted ASL letter:", prediction)
                     previous_prediction = prediction
 
-                else:
-                    previous_prediction = None
-                    
-            cv2.imshow("Hand Tracking", frame)
+            else:
+                previous_prediction = None
+
+            cv2.imshow("Hand Tracking", display_frame)
 
             # Q to quit
             if cv2.waitKey(1) & 0xFF == ord("q"):

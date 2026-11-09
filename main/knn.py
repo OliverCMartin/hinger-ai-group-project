@@ -1,5 +1,5 @@
 import csv
-import numpy as np
+import math
 from collections import Counter
 
 def euclidean_distance(pointX, pointY):
@@ -7,7 +7,7 @@ def euclidean_distance(pointX, pointY):
 
     for a, b in zip(pointX, pointY):
         total += (a - b) ** 2
-    return np.sqrt(total)
+    return math.sqrt(total)
 
 def load_dataset():
     features = []
@@ -65,4 +65,3 @@ def main():
     print("Actual letter:", labels[1])
     print("prediction:", prediction)
 
-main()
