@@ -1,4 +1,4 @@
-# Hinger Ai - Group Project
+# Hinger AI - Group Project
 A python-based implementation of the Hinger game, using Artificial Intelligence, Search Algorithms and hand-gesture recognition.
 
 # Project Overview
