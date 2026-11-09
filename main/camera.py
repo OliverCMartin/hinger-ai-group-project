@@ -2,10 +2,14 @@
 # Student IDs: ID1, ID2, ID3, ID4
 
 import cv2
+from knn import knn_prediction, load_dataset
 from hand_tracking import HandTracker
 
 
 def cam_main():
+
+    data, labels = load_dataset()
+
     camera = cv2.VideoCapture(0)
 
     if not camera.isOpened():
@@ -16,6 +20,8 @@ def cam_main():
 
     print("Camera running. Press Q to quit.")
 
+    previous_prediction = None
+
     try:
         while True:
             success, frame = camera.read()
@@ -25,7 +31,7 @@ def cam_main():
                 break
 
             #mirror the video.
-            frame = cv2.flip(frame, 1)
+            #frame = cv2.flip(frame, 1)
 
             # detect the hand and draw the landmarks on the hand
             landmarks = tracker.process_frame(frame)
@@ -36,6 +42,17 @@ def cam_main():
                 print(landmarks)
             '''
 
+            if landmarks is not None:
+
+                prediction = knn_prediction(data, labels, landmarks, k = 2)
+
+                if prediction != previous_prediction:
+                    print("Predicted ASL letter:", prediction)
+                    previous_prediction = prediction
+
+                else:
+                    previous_prediction = None
+                    
             cv2.imshow("Hand Tracking", frame)
 
             # Q to quit

@@ -64,7 +64,7 @@ def main():
                 #use zeros when MediaPipe finds no hand
                 if landmarks is None:
                     landmarks = [0.0] * 63
-                    print("  No hand detected; using 63 zeros.")
+                    print("  No hand detected")
                 writer.writerow(landmarks + [letter])
 
     finally:
