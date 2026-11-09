@@ -31,7 +31,7 @@ def cam_main():
                 break
 
             #mirror the video.
-            #frame = cv2.flip(frame, 1)
+            frame = cv2.flip(frame, 1)
 
             # detect the hand and draw the landmarks on the hand
             landmarks = tracker.process_frame(frame)
@@ -44,7 +44,7 @@ def cam_main():
 
             if landmarks is not None:
 
-                prediction = knn_prediction(data, labels, landmarks, k = 2)
+                prediction = knn_prediction(data, labels, landmarks, k = 1)
 
                 if prediction != previous_prediction:
                     print("Predicted ASL letter:", prediction)
