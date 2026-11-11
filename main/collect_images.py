@@ -1,5 +1,27 @@
-# Group: YOUR_GROUP_NUMBER
-# Student IDs: ID1, ID2, ID3, ID4
+'''
+
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
+
+- Group -
+
+Group: A03
+
+- Authors -
+
+100511209
+100515773
+100485591
+100515689
+
+- Overview -
+
+This contains the program to collec the required images for the training data.
+The program provides an easier way to collect the images,
+by allowing the selection of the letter you can take a photo,
+and it will crop, rename, sort and save them.
+
+'''
 
 import cv2
 from pathlib import Path

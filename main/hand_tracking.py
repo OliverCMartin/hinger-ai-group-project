@@ -1,5 +1,25 @@
-# Group: YOUR_GROUP_NUMBER
-# Student IDs: ID1, ID2, ID3, ID4
+'''
+
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
+
+- Group -
+
+Group: A03
+
+- Authors -
+
+100511209
+100515773
+100485591
+100515689
+
+- Overview -
+
+This contains the HandTracker class.
+The class handles the landmwark detection and drawing them onto the camera.
+
+'''
 
 import cv2
 import mediapipe as mp

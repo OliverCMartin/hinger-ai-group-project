@@ -1,5 +1,29 @@
-# Group: YOUR_GROUP_NUMBER
-# Student IDs: ID1, ID2, ID3, ID4
+'''
+
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
+
+- Group -
+
+Group: A03
+
+- Authors -
+
+100511209
+100515773
+100485591
+100515689
+
+- Overview -
+
+This is a test of the camera using python.
+It purpose is to demonstrate the working camera,
+and to use as a means of testing other aspects of the code.
+For example, the program also demonstrates live landmark projection,
+and live ASL guesture recognition.
+
+'''
+
 
 import cv2
 from knn import knn_prediction, load_dataset
