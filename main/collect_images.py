@@ -16,7 +16,7 @@ Group: A03
 
 - Overview -
 
-This contains the program to collec the required images for the training data.
+This contains the program to collect the required images for the training data.
 The program provides an easier way to collect the images,
 by allowing the selection of the letter you can take a photo,
 and it will crop, rename, sort and save them.
@@ -27,7 +27,7 @@ import cv2
 from pathlib import Path
 from hand_tracking import HandTracker
 
-STUDENT_ID = "100511209" #MAKE SURE YOU CHANGE THIS PER PERSON
+STUDENT_ID = "100485591" #MAKE SURE YOU CHANGE THIS PER PERSON
 IMAGES_PER_LETTER = 10.
 IMAGE_SIZE = 256 #256x256 as expceted by brief
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"

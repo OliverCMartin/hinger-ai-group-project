@@ -9,3 +9,8 @@ This is part of a university-given AI assessment.
 * Python
 * Git and GitHub
 * Machine-learning and computer-vision libraries
+
+# Prerequisites
+
+* Download OpenCV and Google Mediapipe libraries using:
+* ```pip install opencv-python mediapipe```
