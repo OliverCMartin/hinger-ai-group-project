@@ -21,10 +21,11 @@ This program convert the images into landmarks saved to a labelled CSV file.
 '''
 
 
-import cv2
 import csv
-import mediapipe as mp
 from pathlib import Path
+
+import cv2
+import mediapipe as mp
 from hand_tracking import HandTracker
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -38,7 +39,7 @@ def main():
     if not IMAGE_PATH.exists():
         print("image directory not found")
         return
-    
+
     image_files = []
 
     for letter in LETTERS:
@@ -61,7 +62,7 @@ def main():
     for i in range(21):
 
         columns.extend([f"x{i}", f"y{i}", f"z{i}"])
-    
+
     columns.append("label")
 
     tracker = HandTracker()
@@ -74,7 +75,7 @@ def main():
 
             for index, (image_path, letter) in enumerate(image_files, start=1):
                 print(f"[{index}/{len(image_files)}] " f"Processing {image_path.name}")
-                
+
                 #loading a saved image.
                 frame = cv2.imread(str(image_path))
                 if frame is None:

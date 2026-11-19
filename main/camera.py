@@ -26,9 +26,9 @@ and live ASL guesture recognition.
 
 
 import cv2
-from knn import knn_prediction, load_dataset
-from hand_tracking import HandTracker
 from collect_images import crop_hand
+from hand_tracking import HandTracker
+from knn import knn_prediction, load_dataset
 
 
 def cam_main():
@@ -58,22 +58,22 @@ def cam_main():
             # original copy of the camra frame
             original_frame = frame.copy()
 
-            #draw the landmarks on the hand
+            # draw the landmarks on the hand
             display_frame = original_frame.copy()
             initial_landmarks = tracker.process_frame(display_frame)
 
             if initial_landmarks is not None:
 
-                # Crop the hand
+                # crop the hand
                 cropped_image = crop_hand(original_frame, initial_landmarks)
 
-                #Extract the landmarks
+                # extract the landmarks
                 landmarks = tracker.process_frame(cropped_image)
 
             else:
                 landmarks = None
 
-            #mirror the video
+            # mirror the video
             display_frame = cv2.flip(display_frame, 1)
 
             '''

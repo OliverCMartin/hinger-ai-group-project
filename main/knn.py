@@ -25,6 +25,7 @@ import csv
 import math
 from collections import Counter
 
+
 def euclidean_distance(pointX, pointY):
     total = 0
 
@@ -47,7 +48,7 @@ def load_dataset():
                 coordinates.append(float(row[f"y{i}"]))
                 coordinates.append(float(row[f"z{i}"]))
 
-            #skip images where no hand was detected
+            # skip images where no hand was detected
             if all(value == 0 for value in coordinates):
                 continue
 
@@ -87,4 +88,3 @@ def main():
 
     print("Actual letter:", labels[1])
     print("prediction:", prediction)
-

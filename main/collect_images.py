@@ -23,13 +23,14 @@ and it will crop, rename, sort and save them.
 
 '''
 
-import cv2
 from pathlib import Path
+
+import cv2
 from hand_tracking import HandTracker
 
 STUDENT_ID = "100485591" #MAKE SURE YOU CHANGE THIS PER PERSON
 IMAGES_PER_LETTER = 10.
-IMAGE_SIZE = 256 #256x256 as expceted by brief
+IMAGE_SIZE = 256 #256x256 as expected by brief
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -56,9 +57,9 @@ def get_next_filename(letter):
 
         image_number += 1
 
-#changing the image to be withing 255x255 as the brief demands
-#https://stackoverflow.com/questions/15589517/how-to-crop-an-image-in-opencv-using-python
-#https://learnopencv.com/cropping-an-image-using-opencv/
+# changing the image to be within 255x255 as the brief demands
+# https://stackoverflow.com/questions/15589517/how-to-crop-an-image-in-opencv-using-python
+# https://learnopencv.com/cropping-an-image-using-opencv/
 def crop_hand(frame, landmarks):
 
     height, width, _ = frame.shape
@@ -122,10 +123,10 @@ def main():
 
             landmarks = tracker.process_frame(display_frame)
 
-            #mirror the preview.
+            # mirror the preview
             display_frame = cv2.flip(display_frame, 1)
 
-            # Display current selection and progress.
+            # display current selection and progress
             if selected_letter is None:
                 status = "Select a letter: A-Z"
             else:
@@ -175,7 +176,7 @@ def main():
                         f"{count}/{IMAGES_PER_LETTER} images"
                     )
 
-            # Capture an image.
+            # capture an image
             if key == ord(" "):
 
                 if selected_letter is None:
@@ -195,7 +196,7 @@ def main():
                     print("No hand detected.")
                     continue
 
-                # Crop the original frame without drawn landmarks.
+                # crop the original frame without drawn landmarks
                 cropped_image = crop_hand(original_frame, landmarks)
                 image_path = get_next_filename(selected_letter)
 

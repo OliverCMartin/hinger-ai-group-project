@@ -21,11 +21,12 @@ The class handles the landmwark detection and drawing them onto the camera.
 
 '''
 
-import cv2
-import mediapipe as mp
 from pathlib import Path
 
-#Tracking the library path
+import cv2
+import mediapipe as mp
+
+# tracking the library path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "models" / "hand_landmarker.task"
 
@@ -41,26 +42,26 @@ class HandTracker:
 
     def process_frame(self, frame):
 
-        # Converting the image from BGR to RGB for MediaPipe.
-        #cv2 produces a different file type
+        # converting the image from BGR to RGB for MediaPipe
+        # cv2 produces a different file type
         rgb_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
 
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb_frame)
 
         results = self.hand.detect(mp_image)
 
-        # No hand detected.
+        # no hand detected
         if not results.hand_landmarks:
             return None
 
-            #Need to return 63 "Zeroed" landmarks as per the brief
+            # need to return 63 "Zeroed" landmarks as per the brief
 
         # 21 hand landmarks.
         hand_landmarks = results.hand_landmarks[0]
 
         height, width, _ = frame.shape
 
-        # chnaigng the coordinates to pixels.
+        # changing the coordinates to pixels
         points = []
 
         for landmark in hand_landmarks:
@@ -69,7 +70,7 @@ class HandTracker:
 
             points.append((x, y))
 
-        #connections between the landmarks.
+        # connections between the landmarks.
         connections = [
             (0, 1), (1, 2), (2, 3), (3, 4),# Thumb
             (0, 5), (5, 6), (6, 7), (7, 8),# Pointing finger
@@ -79,24 +80,24 @@ class HandTracker:
             (0, 17)# Palm
         ]
 
-        # Draw the connections first, behind the points.
+        # draw the connections first, behind the points
         for start, end in connections:
-            #start end colour thickness?
+            # start end colour thickness?
             cv2.line(frame, points[start], points[end], (0, 255, 0), 10)
 
-        # Draw a circle at every landmark.
+        # draw a circle at every landmark
         for point in points:
-            #thickness, colour, filled in
+            # thickness, colour, filled in
             cv2.circle(frame, point, 5, (0, 0, 255), -1)
 
-        # Return landmarks (63)
+        # return landmarks (63)
         landmarks = []
 
         for landmark in hand_landmarks:
             landmarks.extend([landmark.x, landmark.y, landmark.z])
 
         return landmarks
-#For reference later mediapipe returns 63 features (21 LANDMARKS in X Y Z for 63 features) 
+# for reference later mediapipe returns 63 features (21 LANDMARKS in X Y Z for 63 features)
 
     def close(self):
         self.hand.close()
