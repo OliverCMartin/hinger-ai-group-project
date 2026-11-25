@@ -129,6 +129,6 @@ def tester():
     print(sa.isHinger(2, 2))    # should return true
     print(sa.isHinger(0, 0))    # should return false
     print(sa.getMoveCost(3,4))  # should return a cost of 4
-
+    
 if __name__ == "__main__":
     tester()
