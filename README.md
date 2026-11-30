@@ -1,16 +1,149 @@
-# Hinger AI - Group Project
-A python-based implementation of the Hinger game, using Artificial Intelligence, Search Algorithms and hand-gesture recognition.
+# Hinger AI Group Project
 
-# Project Overview
-This is part of a university-given AI assessment.
+## 1. Project Overview
 
-# Technologies
+This project is about using Game Theory, Search Algorithms, and Computer Vision (in the form of guesture recognistion using American Sign Language, ASL) to create a game that can be played against an AI without physically interacting with the system.
 
-* Python
-* Git and GitHub
-* Machine-learning and computer-vision libraries
+The system includes:
+- An implementation of the 'Hinger Game' and its rules.
+- AI decision-making using search algorithms, like Alpha-Beta pruning and Mini-Max.
+- Hand tracking and landmark extraction using MediaPipe.
+- ASL letter classification using machine learning.
+- Training and optimisation of classification models.
 
-# Prerequisites
+## 2. Project Structure
 
-* Download OpenCV and Google Mediapipe libraries using:
-* ```pip install opencv-python mediapipe```
+Current Project overview of the folder structure and their related files:
+
+### `main/`
+
+Contains the main bulk of decision making, AI learning and Computer Vision for the project. All programmed in python.
+
+| File | Description |
+|---|---|
+| `a1_state.py` | Implements the Hinger game state and game rules. |
+| `a2_agent.py` | Implements the AI agent and decision-making algorithms. |
+| `a3_game.py` | Runs the standard Hinger game. |
+| `a3_advGame.py` | Implements the advanced game using hand gesture recognition. |
+| `camera.py` | Handles camera functionality, as well as live demo testing of the Hand and Guesture Recognition. |
+| `collect_images.py` | Collects ASL hand gesture images using a webcam, formatting and saving the images as specified. |
+| `hand_tracking.py` | A class made to detect hands and extract landmarks using MediaPipe. |
+| `knn.py` | Implements the k-Nearest Neighbours classifier. |
+| `processing_images.py` | Extracts hand landmarks from collected images. |
+| `training_and_optimisation.py` | Trains, evaluates and optimises the machine learning classifiers. |
+
+### `data/`
+
+Contains the collected images and processed feature and landmark data for the hand images.
+
+- `images/` – Contains the collected ASL hand gesture images, organised into folders for each letter A–Z.
+- `processed/landmarks.csv` – Contains the extracted hand landmark coordinates and their corresponding labels. Stored in a .csv file.
+
+## 3. Requirements
+
+The project uses Python 3.12.
+
+The following Python libraries are required:
+
+- OpenCV (`opencv-python`)
+- MediaPipe (`mediapipe`)
+- NumPy (`numpy`)
+- [Guys add any libraries that you used.]
+
+A webcam is required for image collection and live hand gesture recognition.
+
+## 4. Installation
+
+1. Download and extract the project ZIP file.
+2. Open a terminal in the extracted project directory.
+3. Create a Python virtual environment:
+
+   ```bash
+   python3 -m venv venv
+   ```
+
+4. Activate the virtual environment.
+
+   **macOS / Linux:**
+   ```bash
+   source venv/bin/activate
+   ```
+
+   **Windows:**
+   ```bash
+   venv\Scripts\activate
+   ```
+
+5. Install the required Python libraries:
+
+   ```bash
+   pip install opencv-python mediapipe numpy
+   ```
+
+## 5. Dataset
+
+The system uses images of American Sign Language (ASL) hand gestures representing the letters A–Z.
+
+The images are stored in separate folders inside `data/images/`.
+
+The `processing_images.py` script uses Google's MediaPipe to extract 21 hand landmarks from each image. Each landmark contains x, y and z coordinates, producing a 63-dimensional feature vector.
+
+The extracted features and their corresponding letter labels are stored in:
+
+`data/processed/landmarks.csv`
+
+## 6. Running the Project
+
+Run the following commands from the project root directory.
+
+### Collecting ASL images
+
+To collect images using a webcam:
+
+```bash
+python main/collect_images.py
+```
+
+How to use:
+1. Select a letter on your keyboard
+2. Make the corosponding letter in ASL with your right hand, making sure the camera and clearly see your whole hand
+3. Use Spacebar with your other hand to take the image
+4. Orient your hand in different positions and depths and continue taking images until all 10 images are gathered.
+
+### Processing images
+
+To extract hand landmarks from the collected images:
+
+```bash
+python main/processing_images.py
+```
+
+### Training and optimising classifiers
+
+To train and evaluate the machine learning classifiers:
+
+```bash
+python main/training_and_optimisation.py
+```
+
+### Running the Hinger game
+
+To run the standard Hinger game:
+
+```bash
+python main/a3_game.py
+```
+
+To run the advanced Hinger game:
+
+```bash
+python main/a3_advGame.py
+```
+
+## 7. Using the System
+
+[Once the game is made can someone come back here and just put a quick demo on how to use it]
+
+## 8. Known Limitations
+
+For this project we gathered 1040 images. 40 per letter, 26 letters. This is a relatively small amount of training data to produce a consistantly accurate program.
