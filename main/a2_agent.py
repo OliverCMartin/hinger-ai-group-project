@@ -32,22 +32,19 @@ class Agent:
 
 
     def minimax(self, state, depth, isMaximising, score_diff):
-        #check if state is terminal
-
-        if depth == 1:
+        
+        if depth == 2: #check if state is terminal or max depth reached
             return score_diff
-
         
         moves = state.successorsWithMoves()
-
 
         if isMaximising:
             best = -1000000
             for mv in moves:
-                print(mv[2])
-                child = copy.deepcopy(mv[1])
-                child_score = score_diff + mv[2]
-                best = max(best, self.minimax(child, depth+1, False, child_score))
+                #print(mv[2])
+                child = copy.deepcopy(mv[1]) #make copy of chosen state
+                child_score = score_diff + mv[2] #make copy of current score and increase it
+                best = max(best, self.minimax(child, depth+1, False, child_score)) #call minimax again, swapping to minimising
 
             return best
 
@@ -61,9 +58,37 @@ class Agent:
             return best
 
 
-    def alphabeta(self, state):
+    def alphabeta(self, state, depth, isMax, score_diff, alpha, beta):
 
-        return
+        #check if state is terminal
+
+        if depth == 1:
+            return best
+
+        moves = state.successorsWithMoves()
+
+        if isMax:
+            best = -1000000
+            for mv in moves:
+                child = copy.deepcopy(mv[1])
+                child_score = score_diff + mv[2]
+                best = max(best, self.alphabeta(child, depth+1, False, child_score, alpha, beta))
+
+                if best >= beta:
+                    return best
+
+                alpha = max(alpha, best)
+        else:
+            best = -1000000
+            for mv in moves:
+                child = copy.deepcopy(mv[1])
+                child_score = score_diff + mv[2]
+                best = min(best, self.alphabeta(child, depth+1, True, child_score, alpha, beta))
+            
+                if best <= alpha:
+                     return best
+            
+                beta = min(beta, best)
 
 
     def next_move(self, state, mode):
@@ -74,12 +99,19 @@ class Agent:
         moves = state.successorsWithMoves()
 
         for mv in moves:
-            print(mv)
+            #print("--------------------------------")
+            #print("Removing:", mv[0])
+            #print("Cost:", mv[2])
             child = copy.deepcopy(mv[1])
-            endScore = self.minimax(child, 0, True, mv[2])
+            if mode == "minimax":
+                endScore = self.minimax(child, 0, False, mv[2])
+            elif mode == "alphabeta":
+                endScore = self.alphabeta(child, 0, False, mv[2], -1000000, 1000000)
+            
             state = originalState
-
-            print(endScore)
+            #print("Best next score:", endScore)
+            #print("Current best score:", bestScore)
+            #print("Current best move:", bestMove)
 
             if endScore > bestScore:
                 bestScore = endScore
