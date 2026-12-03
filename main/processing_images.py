@@ -49,9 +49,9 @@ def main():
             if image_path.is_file() and image_path.suffix.lower() in IMAGE_EXTENSIONS:
                 image_files.append((image_path, letter))
 
-        if not image_files:
-            print("No image found")
-            return
+    if not image_files:
+        print("No image found")
+        return
 
     OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
@@ -68,7 +68,7 @@ def main():
     tracker = HandTracker()
 
     try:
-        with open(OUTPUT_PATH, "w", newline="", encoding="utf-8") as file:
+        with open(OUTPUT_PATH, "w", newline="") as file:
 
             writer = csv.writer(file)
             writer.writerow(columns)

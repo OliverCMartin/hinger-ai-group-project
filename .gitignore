@@ -6,6 +6,9 @@ __pycache__/
 # C extensions
 *.so
 
+# Miscellaneous
+*.pptx
+
 # Distribution / packaging
 .Python
 build/

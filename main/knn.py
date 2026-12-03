@@ -37,7 +37,7 @@ def load_dataset():
     features = []
     labels = []
 
-    with open("data/processed/landmarks.csv", "r", newline="") as file:
+    with open("data/processed/landmarks_cleaned.csv", "r", newline="") as file:
         reader = csv.DictReader(file)
 
         for row in reader:

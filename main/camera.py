@@ -29,7 +29,42 @@ import cv2
 from collect_images import crop_hand
 from hand_tracking import HandTracker
 from knn import knn_prediction, load_dataset
+import math
 
+'''
+#Due to the new landmark dataset, the landmarks also now need to be normalised before being used for detection.
+def normalise_landmarks(landmarks):
+
+    wrist_x = landmarks[0]
+    wrist_y = landmarks[1]
+    wrist_z = landmarks[2]
+
+    distances = []
+
+    for i in range(21):
+        x = landmarks[i * 3] - wrist_x
+        y = landmarks[i * 3 + 1] - wrist_y
+        z = landmarks[i * 3 + 2] - wrist_z
+
+        distance = math.sqrt(x**2 + y**2 + z**2)
+        distances.append(distance)
+
+    scale = max(distances)
+
+    if scale == 0:
+        return None
+
+    normalised = []
+
+    for i in range(21):
+        x = (landmarks[i * 3] - wrist_x) / scale
+        y = (landmarks[i * 3 + 1] - wrist_y) / scale
+        z = (landmarks[i * 3 + 2] - wrist_z) / scale
+
+        normalised.extend([x, y, z])
+
+    return normalised
+'''
 
 def cam_main():
 
