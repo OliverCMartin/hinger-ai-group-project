@@ -133,8 +133,6 @@ def play(state, agent1=None, agent2=None):
 
 
 
-
-
 def tester():
 
     grid = [
