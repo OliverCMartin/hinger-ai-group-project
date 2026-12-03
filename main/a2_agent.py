@@ -121,7 +121,7 @@ class Agent:
 
 
 
-def tester():
+'''def tester():
 
     test = Agent("AO3")
 
@@ -143,7 +143,7 @@ def tester():
     print(sa.grid)
 
 
-tester()
+tester()'''
 
 
 

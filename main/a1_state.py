@@ -69,6 +69,7 @@ class State:
             self.grid[row][col] = 0
             newRegions = self.numRegions()
             self.grid[row][col] = 1
+
             return newRegions > regions
         return False
 
@@ -115,7 +116,11 @@ class State:
         return cost
 
 
-def tester():
+
+    
+
+
+'''def tester():
     s1_grid = [
         [1, 1, 0, 0, 1],
         [1, 1, 0, 0, 0],
@@ -131,4 +136,4 @@ def tester():
     print(sa.getMoveCost(3,4))  # should return a cost of 4
     
 if __name__ == "__main__":
-    tester()
+    tester()'''
