@@ -35,8 +35,8 @@ import matplotlib.pyplot as plt
 
 # Initialising constants.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATA_PATH = PROJECT_ROOT / "data" / "processed" / "landmarks.csv"
-OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "analysis"
+DATA_PATH = PROJECT_ROOT / "data" / "processed" / "landmarks_cleaned.csv" #Change to what csv file you want to be graphed.
+OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "analysis_cleaned"
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 FEATURE_COLUMNS = []
 for i in range(21):
@@ -97,7 +97,7 @@ def analyse_class_distribution(rows):
             if row["valid"] and not all(value == 0 for value in row["features"]):
                 usable_counts[label] += 1
 
-    print("\n-----CLASS DISTRIBUTION-----")
+    print("\n----CLASS DISTRIBUTION-----")
 
     for letter in LETTERS:
         print(f"{letter}: {class_counts[letter]} images "
@@ -139,7 +139,7 @@ def check_data_quality(rows):
     print("Failed mediapipe detections:", failed_detections)
     print("Invalid rows:", invalid_rows)
     print("Duplicate feature vectors:", duplicates)
-    print("Usable images:", len(rows) - failed_detections - invalid_rows)
+    print("Usable images:", len(rows) - failed_detections - invalid_rows - duplicates)
 
     return failed_detections, invalid_rows, duplicates
 

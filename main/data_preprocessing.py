@@ -30,7 +30,6 @@ from pathlib import Path
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-
 INPUT_PATH = PROJECT_ROOT / "data" / "processed" / "landmarks.csv"
 OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "landmarks_cleaned.csv"
 
@@ -38,7 +37,7 @@ OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "landmarks_cleaned.csv"
 def load_dataset():
     rows = []
 
-    with open(INPUT_PATH, "r", newline="", encoding="utf-8") as file:
+    with open(INPUT_PATH, "r", newline="") as file:
         reader = csv.DictReader(file)
 
         for row in reader:
@@ -90,7 +89,7 @@ def save_dataset(rows):
     ]
     headers.append("label")
 
-    with open(OUTPUT_PATH, "w", newline="", encoding="utf-8") as file:
+    with open(OUTPUT_PATH, "w", newline="") as file:
         writer = csv.DictWriter(file, fieldnames=headers)
         writer.writeheader()
         writer.writerows(rows)
