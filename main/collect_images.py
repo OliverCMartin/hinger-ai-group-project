@@ -1,5 +1,5 @@
-'''
 
+'''
 Hinger Project
 Coursework 001 for: CMP-7058A Artificial Intelligence
 
@@ -21,6 +21,9 @@ The program provides an easier way to collect the images,
 by allowing the selection of the letter you can take a photo,
 and it will crop, rename, sort and save them.
 
+New (4/12): You can now choose between collecting training data
+and independent test data from a new person. Test data is saved separately so it is not 
+accidentally included when training the models.
 '''
 
 from pathlib import Path
@@ -28,28 +31,36 @@ from pathlib import Path
 import cv2
 from hand_tracking import HandTracker
 
-STUDENT_ID = "100515689" #MAKE SURE YOU CHANGE THIS PER PERSON
-IMAGES_PER_LETTER = 10.
-IMAGE_SIZE = 256 #256x256 as expected by brief
+
+# Change this to your own student ID when collecting training data
+STUDENT_ID = "100515689"
+
+# The test person has a separate ID so their images are easy to identify
+TEST_ID = "test_01"
+
+IMAGES_PER_LETTER = 10
+IMAGE_SIZE = 256
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DATASET_PATH = PROJECT_ROOT / "data" / "images"
 
-#how many images are already made
-def get_image_count(letter):
-    letter_folder = DATASET_PATH / letter
-    pattern = f"{STUDENT_ID}_{letter}_*.jpg"
+# how many images have already been collected for this letter
+def get_image_count(letter, dataset_path, person_id):
+
+    letter_folder = dataset_path / letter
+    pattern = f"{person_id}_{letter}_*.jpg"
 
     return len(list(letter_folder.glob(pattern)))
 
-#just changes the file name to make sure it doesnt overwrite anything
-def get_next_filename(letter):
-    letter_folder = DATASET_PATH / letter
+
+# gets the next available filename so existing images are not overwritten
+def get_next_filename(letter, dataset_path, person_id):
+
+    letter_folder = dataset_path / letter
     image_number = 1
 
     while True:
-        filename = f"{STUDENT_ID}_{letter}_{image_number}.jpg"
+        filename = f"{person_id}_{letter}_{image_number}.jpg"
         image_path = letter_folder / filename
 
         if not image_path.exists():
@@ -57,7 +68,8 @@ def get_next_filename(letter):
 
         image_number += 1
 
-# changing the image to be within 255x255 as the brief demands
+
+# changing the image to be within 256x256 as the brief demands
 # https://stackoverflow.com/questions/15589517/how-to-crop-an-image-in-opencv-using-python
 # https://learnopencv.com/cropping-an-image-using-opencv/
 def crop_hand(frame, landmarks):
@@ -92,11 +104,43 @@ def crop_hand(frame, landmarks):
 
     cropped = frame[y1:y2, x1:x2]
 
-    return cv2.resize(cropped, (IMAGE_SIZE, IMAGE_SIZE), interpolation=cv2.INTER_AREA)
-
+    return cv2.resize(cropped,(IMAGE_SIZE, IMAGE_SIZE),interpolation=cv2.INTER_AREA)
 
 
 def main():
+
+    # First choose which dataset we want to collect images for
+    print("\nWhat type of images would you like to collect?")
+    print("1. Training data")
+    print("2. Independent test data")
+
+    choice = input("\nEnter 1 or 2: ").strip()
+
+    if choice == "1":
+
+        person_id = STUDENT_ID
+        dataset_path = PROJECT_ROOT / "data" / "images"
+        dataset_name = "Training data"
+
+    elif choice == "2":
+
+        person_id = TEST_ID
+        dataset_path = PROJECT_ROOT / "data" / "test_images"
+        dataset_name = "Independent test data"
+
+    else:
+        print("Invalid selection. Please run the program again.")
+        return
+
+    # Automatically create the main dataset folder and all 26 letter folders
+    for letter in LETTERS:
+        letter_folder = dataset_path / letter
+        letter_folder.mkdir(parents=True, exist_ok=True)
+
+    print(f"\nCollecting: {dataset_name}")
+    print(f"Person ID: {person_id}")
+    print(f"Saving images to: {dataset_path}")
+
     camera = cv2.VideoCapture(0)
 
     if not camera.isOpened():
@@ -121,6 +165,7 @@ def main():
             original_frame = frame.copy()
             display_frame = frame.copy()
 
+            # detect the hand and draw the landmarks on the preview
             landmarks = tracker.process_frame(display_frame)
 
             # mirror the preview
@@ -130,7 +175,10 @@ def main():
             if selected_letter is None:
                 status = "Select a letter: A-Z"
             else:
-                count = get_image_count(selected_letter)
+                count = get_image_count(
+                    selected_letter, dataset_path, person_id
+                )
+
                 status = (
                     f"Letter: {selected_letter} | "
                     f"Images: {count}/{IMAGES_PER_LETTER}"
@@ -160,7 +208,8 @@ def main():
 
             key = cv2.waitKey(1) & 0xFF
 
-            if key == ord("."):
+            # Q to quit
+            if key == ord(".") or key == ord("."):
                 break
 
             # letter selecting
@@ -169,7 +218,10 @@ def main():
 
                 if pressed_key in LETTERS:
                     selected_letter = pressed_key
-                    count = get_image_count(selected_letter)
+
+                    count = get_image_count(
+                        selected_letter, dataset_path, person_id
+                    )
 
                     print(
                         f"Selected {selected_letter}: "
@@ -183,7 +235,9 @@ def main():
                     print("Select a letter first.")
                     continue
 
-                count = get_image_count(selected_letter)
+                count = get_image_count(
+                    selected_letter, dataset_path, person_id
+                )
 
                 if count >= IMAGES_PER_LETTER:
                     print(
@@ -198,15 +252,22 @@ def main():
 
                 # crop the original frame without drawn landmarks
                 cropped_image = crop_hand(original_frame, landmarks)
-                image_path = get_next_filename(selected_letter)
+
+                image_path = get_next_filename(
+                    selected_letter, dataset_path, person_id
+                )
 
                 if cv2.imwrite(str(image_path), cropped_image):
-                    new_count = get_image_count(selected_letter)
+
+                    new_count = get_image_count(
+                        selected_letter, dataset_path, person_id
+                    )
 
                     print(
                         f"Saved {image_path.name} "
                         f"({new_count}/{IMAGES_PER_LETTER})"
                     )
+
                 else:
                     print("Could not save image.")
 
@@ -215,13 +276,19 @@ def main():
         camera.release()
         cv2.destroyAllWindows()
 
-        print("\nCollection progress:")
+        # show how many images have been collected
+        print(f"\n{dataset_name} collection progress:")
 
         total = 0
 
         for letter in LETTERS:
-            count = get_image_count(letter)
+
+            count = get_image_count(
+                letter, dataset_path, person_id
+            )
+
             total += count
+
             print(f"{letter}: {count}/{IMAGES_PER_LETTER}")
 
         print(f"\nTotal images collected: {total}/260")

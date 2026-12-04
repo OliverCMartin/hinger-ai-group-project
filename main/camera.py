@@ -1,5 +1,5 @@
-'''
 
+'''
 Hinger Project
 Coursework 001 for: CMP-7058A Artificial Intelligence
 
@@ -20,57 +20,49 @@ This is a test of the camera using python.
 It purpose is to demonstrate the working camera,
 and to use as a means of testing other aspects of the code.
 For example, the program also demonstrates live landmark projection,
-and live ASL guesture recognition.
+and live ASL gesture recognition.
 
+This version also allows us to test different classifiers
+using the same camera and hand detection system.
 '''
 
-
-#import math unused?
-
+import sys
 import cv2
+
 from collect_images import crop_hand
 from hand_tracking import HandTracker
 from knn import knn_prediction, load_dataset
 
-'''
-#Due to the new landmark dataset, the landmarks also now need to be normalised before being used for detection.
-def normalise_landmarks(landmarks):
+# Import the other classifiers
+from decision_tree import train_classifier as train_decision_tree
+from decision_tree import predict as predict_decision_tree
 
-    wrist_x = landmarks[0]
-    wrist_y = landmarks[1]
-    wrist_z = landmarks[2]
+from random_forest import train_classifier as train_random_forest
+from random_forest import predict as predict_random_forest
 
-    distances = []
 
-    for i in range(21):
-        x = landmarks[i * 3] - wrist_x
-        y = landmarks[i * 3 + 1] - wrist_y
-        z = landmarks[i * 3 + 2] - wrist_z
+def cam_main(classifier_name):
 
-        distance = math.sqrt(x**2 + y**2 + z**2)
-        distances.append(distance)
-
-    scale = max(distances)
-
-    if scale == 0:
-        return None
-
-    normalised = []
-
-    for i in range(21):
-        x = (landmarks[i * 3] - wrist_x) / scale
-        y = (landmarks[i * 3 + 1] - wrist_y) / scale
-        z = (landmarks[i * 3 + 2] - wrist_z) / scale
-
-        normalised.extend([x, y, z])
-
-    return normalised
-'''
-
-def cam_main():
-
+    # Load the landmark dataset
     data, labels = load_dataset()
 
+    print("Dataset loaded:", len(data), "images")
+
+    # Train the selected classifier before opening the camera
+    if classifier_name == "decision_tree":
+
+        model = train_decision_tree(data, labels)
+        print("Decision Tree")
+
+    elif classifier_name == "random_forest":
+
+        model = train_random_forest(data, labels)
+        print("Random Forest")
+
+    else:
+        model = None
+
+    # Open the camera
     camera = cv2.VideoCapture(0)
 
     if not camera.isOpened():
@@ -79,7 +71,8 @@ def cam_main():
 
     tracker = HandTracker()
 
-    print("Camera running. Press Q to quit.")
+    print("Camera running using:", classifier_name)
+    print("Press Q to quit.")
 
     previous_prediction = None
 
@@ -91,37 +84,43 @@ def cam_main():
                 print("Could not read camera frame.")
                 break
 
-            # original copy of the camra frame
+            # Original copy of the camera frame
             original_frame = frame.copy()
 
-            # draw the landmarks on the hand
+            # Draw the landmarks on the hand
             display_frame = original_frame.copy()
             initial_landmarks = tracker.process_frame(display_frame)
 
             if initial_landmarks is not None:
 
-                # crop the hand
+                # Crop the hand
                 cropped_image = crop_hand(original_frame, initial_landmarks)
 
-                # extract the landmarks
+                # Extract the landmarks from the cropped image
                 landmarks = tracker.process_frame(cropped_image)
 
             else:
                 landmarks = None
 
-            # mirror the video
+            # Mirror the video
             display_frame = cv2.flip(display_frame, 1)
 
-            '''
-            # Print coordinates
-            if landmarks is not None:
-                print(landmarks)
-            '''
-
+            # Make a prediction using the selected classifier
             if landmarks is not None:
 
-                prediction = knn_prediction(data, labels, landmarks, k=5)
+                if classifier_name == "knn":
 
+                    prediction = knn_prediction(data, labels, landmarks, k=5)
+
+                elif classifier_name == "decision_tree":
+
+                    prediction = predict_decision_tree(model, [landmarks])[0]
+
+                elif classifier_name == "random_forest":
+
+                    prediction = predict_random_forest(model, [landmarks])[0]
+
+                # Only print when the prediction changes
                 if prediction != previous_prediction:
                     print("Predicted ASL letter:", prediction)
                     previous_prediction = prediction
@@ -142,4 +141,19 @@ def cam_main():
 
 
 if __name__ == "__main__":
-    cam_main()
+
+    # Choose which classifier to use from the terminal
+    if len(sys.argv) < 2:
+        print("Classifier not active")
+        print("python main/camera.py knn")
+        print("python main/camera.py decision_tree")
+        print("python main/camera.py random_forest")
+
+    else:
+        classifier_name = sys.argv[1].lower()
+
+        if classifier_name not in ["knn", "decision_tree", "random_forest"]:
+            print("Invalid classifier name.")
+
+        else:
+            cam_main(classifier_name)

@@ -29,8 +29,8 @@ from hand_tracking import HandTracker
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "models" / "hand_landmarker.task"
-IMAGE_PATH = PROJECT_ROOT / "data" / "images"
-OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "landmarks.csv"
+IMAGE_PATH = PROJECT_ROOT / "data" / "images" #Change to test_images, when collecting test data
+OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "landmarks.csv" #Change to test_landmarks.csv, when collecting test data
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 
