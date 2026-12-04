@@ -19,6 +19,8 @@ Group: A03
 
 '''
 
+import math
+import random
 from a1_state import State
 
 
@@ -95,6 +97,81 @@ class Agent:
             return best
 
 
+    def mcts(self, root_state, current_score_diff):
+        #keep track of the tree using dictionaries with states as keys 
+        children = {}
+        visits = {}
+        total_score = {}
+        bias = 1
+
+        for i in range(0, 100):
+            state = root_state
+            moves = state.successorsWithMoves()
+            path = [state]
+            score_diff = current_score_diff
+
+            #selection using UCB scoring
+
+            while state in children and children[state]:
+                best_child = None
+                best_ucb = float('-inf')
+
+                for child in children[state]: #loop through current state's children
+
+                    if visits.get(child, 0) == 0:
+                        ucb = float('inf')
+                    else:
+                        exploit = total_score[child] / visits[child]
+                        explore = math.sqrt(math.log(visits[state])/visits[child])
+                        ucb = exploit + bias * explore
+
+                    if ucb > best_ucb: #keep highest ucb score and corresponding child
+                        best_ucb = ucb
+                        best_child = child
+                
+                state = best_child
+                path.append(state)
+
+            #expansion
+            moves = state.successorsWithMoves()            
+            
+            if state not in children:
+                children[state] = [mv[1] for mv in moves]
+
+            #simulation
+            depth = len(path) - 1
+            isMax = (depth % 2 == 0) #using the length of the path taken to make sure isMax is correct
+
+            while not state.isTerminal():
+                moves = state.successorsWithMoves()
+                move_list = []
+                for mv in moves:
+                    move_list.append(mv) #convert moves into a list so random works
+
+                mv = random.choice(move_list) #choose a random possible move
+
+                state = mv[1]
+
+                if isMax:
+                    score_diff += mv[2]
+                else:
+                    score_diff -= mv[2]
+
+                isMax = not isMax
+
+            #back-propagation
+
+            for state in reversed(path): #goes back through the path to increment visits and scores
+
+                visits[state] = visits.get(state, 0) + 1
+                total_score[state] = total_score.get(state, 0) + score_diff
+
+
+        best_child = max(children[root_state], key=lambda child: visits.get(child, 0))
+
+        return best_child       
+
+
     def next_move(self, state, mode):
         bestScore = float('-inf') #initialise best score and move
         bestMove = ()
@@ -102,25 +179,35 @@ class Agent:
         originalState = state #save the current state
         moves = state.successorsWithMoves()
 
-        for mv in moves:
-            #print("--------------------------------")
-            #print("Removing:", mv[0])
-            #print("Cost:", mv[2])
-            child = mv[1]
-            if mode == "minimax": #check which algorithm the agent is using
-                endScore = self.minimax(child, 0, False, mv[2])
-            elif mode == "alphabeta":
-                endScore = self.alphabeta(child, 0, False, mv[2], float('-inf'), float('inf'))
+        if mode == "montecarlo":
+            best_child = self.mcts(state, 0)
 
-            state = originalState #restore the state 
+            print(best_child)
 
-            #print("Best next score:", endScore)
-            #print("Current best score:", bestScore)
-            #print("Current best move:", bestMove)
+            for mv in moves:
+                if mv[1].grid == best_child.grid:
+                    bestMove = mv[0]
+    
+        else:
+            for mv in moves:
+                #print("--------------------------------")
+                #print("Removing:", mv[0])
+                #print("Cost:", mv[2])
+                child = mv[1]
+                if mode == "minimax": #check which algorithm the agent is using
+                    endScore = self.minimax(child, 0, False, mv[2])
+                elif mode == "alphabeta":
+                    endScore = self.alphabeta(child, 0, False, mv[2], float('-inf'), float('inf'))
 
-            if endScore > bestScore: #change best score and move if a better one is found
-                bestScore = endScore
-                bestMove = mv[0]
+                state = originalState #restore the state 
+
+                #print("Best next score:", endScore)
+                #print("Current best score:", bestScore)
+                #print("Current best move:", bestMove)
+
+                if endScore > bestScore: #change best score and move if a better one is found
+                    bestScore = endScore
+                    bestMove = mv[0]
 
         return bestMove
 
@@ -143,6 +230,7 @@ class Agent:
 
     print(test.next_move(sa, "minimax"))
     print(test.next_move(sa, "alphabeta"))
+    print(test.next_move(sa, "montecarlo"))
 
     print(sa.grid)
 
