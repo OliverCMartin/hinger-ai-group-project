@@ -45,7 +45,11 @@ import numpy as np
 import matplotlib.pyplot as plt
 import joblib
 
-from sklearn.base import BaseEstimator, ClassifierMixin
+from feature_selector import FeatureSelector #added to solve an issue (read the note on feature selector)
+from knn_model import KNNModel # same issue ^^^
+
+from sklearn.base import BaseEstimator, ClassifierMixin, TransformerMixin
+from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier
 
@@ -75,58 +79,8 @@ RANDOM_STATE = 1
 # kNN classifier
 # Still using the custom kNN implementation. But with the Sklearn moddler added on top.
 
-class KNNModel(ClassifierMixin, BaseEstimator):
+# Select the 40 most important features. this is working of the feature engineering stuff.
 
-    def __init__(self, k=5, weights="uniform"):
-        self.k = k
-        self.weights = weights
-
-    def fit(self, X, y):
-
-        # just store the training data for later
-        self.X_train = list(X)
-        self.y_train = list(y)
-        self.classes_ = np.unique(y)
-
-        return self
-
-    def predict(self, X):
-
-        predictions = []
-
-        for test_point in X:
-
-            # get the closest neighbours using our kNN import
-            neighbours = get_neighbours(self.X_train, self.y_train, test_point, self.k)
-
-            votes = {}
-
-            # checking if any neighbours have exactly the same coordinates. If they do then we will use them because they are more reliable
-            zero_distance = [label for distance, label in neighbours if distance == 0]
-
-            for distance, label in neighbours:
-
-                if label not in votes:
-                    votes[label] = 0
-
-                if self.weights == "uniform":
-                    votes[label] += 1
-
-                elif self.weights == "distance":
-
-                    if zero_distance:
-
-                        if distance == 0:
-                            votes[label] += 1
-
-                    else:
-                        votes[label] += 1 / distance
-
-            # choose the letter with the most votes
-            prediction = max(votes, key=votes.get)
-            predictions.append(prediction)
-
-        return np.array(predictions)
 
 # loading the data
 def load_dataset(file_path):
@@ -262,32 +216,39 @@ def train_and_optimise(X_train, y_train):
 
     # set up the classifiers and the settings we want to try.
     # 2 hyperparameters as per specification.
+    # Set up the classifiers and the settings we want to try
     classifiers = {
+
         "k-NN": {
-            "model": KNNModel(),
+            "model": Pipeline([
+                ("feature_selection", FeatureSelector(number_of_features=40)),
+                ("classifier", KNNModel())
+            ]),
             "parameters": {
-                "k": [1, 3, 5, 7, 9, 11, 13],
-                "weights": ["uniform", "distance"]
+                "classifier__k": [1, 3, 5, 7, 9, 11, 13],
+                "classifier__weights": ["uniform", "distance"]
             }
         },
 
         "Decision Tree": {
-            "model": DecisionTreeClassifier(
-                random_state=RANDOM_STATE
-            ),
+            "model": Pipeline([
+                ("feature_selection", FeatureSelector(number_of_features=40)),
+                ("classifier", DecisionTreeClassifier(random_state=RANDOM_STATE))
+            ]),
             "parameters": {
-                "max_depth": [None, 5, 10, 20, 30],
-                "min_samples_split": [2, 5, 10, 15]
+                "classifier__max_depth": [None, 5, 10, 20, 30],
+                "classifier__min_samples_split": [2, 5, 10, 15]
             }
         },
 
         "Random Forest": {
-            "model": RandomForestClassifier(
-                random_state=RANDOM_STATE
-            ),
+            "model": Pipeline([
+                ("feature_selection", FeatureSelector(number_of_features=40)),
+                ("classifier", RandomForestClassifier(random_state=RANDOM_STATE))
+            ]),
             "parameters": {
-                "n_estimators": [50, 100, 150],
-                "max_depth": [None, 10, 20]
+                "classifier__n_estimators": [50, 100, 150],
+                "classifier__max_depth": [None, 10, 20]
             }
         }
     }
@@ -471,9 +432,6 @@ def plot_confusion_matrix(name, model, X_test, y_test):
 # main program
 
 def main():
-
-    print("\nHinger - Training and Optimisation")
-
     # making sure these folders exist
     MODEL_PATH.mkdir(parents=True, exist_ok=True)
     RESULTS_PATH.mkdir(parents=True, exist_ok=True)
@@ -520,4 +478,5 @@ def main():
     print("\nBest model saved as models/best_classifier.joblib")
     print("\nFinished")
 
-main()
+if __name__ == "__main__":
+    main()

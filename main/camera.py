@@ -1,4 +1,3 @@
-
 '''
 Hinger Project
 Coursework 001 for: CMP-7058A Artificial Intelligence
@@ -22,45 +21,32 @@ and to use as a means of testing other aspects of the code.
 For example, the program also demonstrates live landmark projection,
 and live ASL gesture recognition.
 
-This version also allows us to test different classifiers
-using the same camera and hand detection system.
+This version uses the best trained classifier saved
+by training_and_optimisation.py.
 '''
 
-import sys
 import cv2
+import joblib
+from pathlib import Path
 
 from collect_images import crop_hand
 from hand_tracking import HandTracker
-from knn import knn_prediction, load_dataset
 
-# Import the other classifiers
-from decision_tree import train_classifier as train_decision_tree
-from decision_tree import predict as predict_decision_tree
-
-from random_forest import train_classifier as train_random_forest
-from random_forest import predict as predict_random_forest
+from feature_selector import FeatureSelector
+from knn_model import KNNModel
 
 
-def cam_main(classifier_name):
+# Get the path to the saved best classifier, this is made using the training_and_optimisation.py script.
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MODEL_PATH = PROJECT_ROOT / "models" / "best_classifier.joblib"
 
-    # Load the landmark dataset
-    data, labels = load_dataset()
 
-    print("Dataset loaded:", len(data), "images")
+def cam_main():
 
-    # Train the selected classifier before opening the camera
-    if classifier_name == "decision_tree":
+    # Load the best trained classifier
+    model = joblib.load(MODEL_PATH)
 
-        model = train_decision_tree(data, labels)
-        print("Decision Tree")
-
-    elif classifier_name == "random_forest":
-
-        model = train_random_forest(data, labels)
-        print("Random Forest")
-
-    else:
-        model = None
+    print("Best classifier loaded!")
 
     # Open the camera
     camera = cv2.VideoCapture(0)
@@ -71,7 +57,7 @@ def cam_main(classifier_name):
 
     tracker = HandTracker()
 
-    print("Camera running using:", classifier_name)
+    print("Camera running using best classifier")
     print("Press Q to quit.")
 
     previous_prediction = None
@@ -105,20 +91,10 @@ def cam_main(classifier_name):
             # Mirror the video
             display_frame = cv2.flip(display_frame, 1)
 
-            # Make a prediction using the selected classifier
+            # Make a prediction using the saved classifier
             if landmarks is not None:
 
-                if classifier_name == "knn":
-
-                    prediction = knn_prediction(data, labels, landmarks, k=5)
-
-                elif classifier_name == "decision_tree":
-
-                    prediction = predict_decision_tree(model, [landmarks])[0]
-
-                elif classifier_name == "random_forest":
-
-                    prediction = predict_random_forest(model, [landmarks])[0]
+                prediction = model.predict([landmarks])[0]
 
                 # Only print when the prediction changes
                 if prediction != previous_prediction:
@@ -141,19 +117,4 @@ def cam_main(classifier_name):
 
 
 if __name__ == "__main__":
-
-    # Choose which classifier to use from the terminal
-    if len(sys.argv) < 2:
-        print("Classifier not active")
-        print("python main/camera.py knn")
-        print("python main/camera.py decision_tree")
-        print("python main/camera.py random_forest")
-
-    else:
-        classifier_name = sys.argv[1].lower()
-
-        if classifier_name not in ["knn", "decision_tree", "random_forest"]:
-            print("Invalid classifier name.")
-
-        else:
-            cam_main(classifier_name)
+    cam_main()
