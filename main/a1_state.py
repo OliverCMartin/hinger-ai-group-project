@@ -118,6 +118,20 @@ class State:
         return cost
 
 
+    def isTerminal(self):
+        #true if a state has no active cells (only 0s)
+        terminal = [
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0],
+            [0, 0, 0, 0, 0]
+        ]
+
+        if self.grid == terminal:
+            return True
+        else:
+            return False
 
 
 
@@ -128,7 +142,7 @@ def tester():
         [1, 1, 0, 0, 0],
         [0, 0, 1, 1, 1],
         [0, 0, 0, 1, 1],
-        [0, 0, 0, 0, 1],
+        [0, 0, 0, 0, 1]
     ]
     sa = State(s1_grid)
     print(sa)                   # should print formatted grid

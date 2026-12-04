@@ -78,7 +78,7 @@ def play(state, agent1=None, agent2=None):
 
         row, col = divmod(value, 5)
 
-        if state.grid[row][col] < 0:
+        if state.grid[row][col] == 0:
             print("Cell already used")
             continue
 
