@@ -33,10 +33,15 @@ from collections import Counter
 from pathlib import Path
 import matplotlib.pyplot as plt
 
+#for making the top 40 data models
+import joblib
+import numpy as np
+
 # Initialising constants.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+MODEL_PATH = PROJECT_ROOT / "models" / "best_classifier.joblib" #for loading the top 40 landmarks
 DATA_PATH = PROJECT_ROOT / "data" / "processed" / "landmarks_cleaned.csv" #Change to what csv file you want to be graphed.
-OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "analysis_cleaned"
+OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "analysis_40"
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 FEATURE_COLUMNS = []
 for i in range(21):
@@ -78,6 +83,28 @@ def load_dataset():
             })
     return rows
 
+# Loading the 40 features selected by the best trained classifier.
+def load_selected_features():
+
+    model = joblib.load(MODEL_PATH)
+
+    # Getting the feature selector from the saved pipeline
+    selector = model.named_steps["feature_selection"]
+
+    selected_indexes = selector.selected_indexes_
+
+    # Converting the selected indexes into their original column names
+    selected_columns = [FEATURE_COLUMNS[i] for i in selected_indexes]
+
+    print("\n selected 40 ")
+
+    for column in selected_columns:
+        print(column)
+
+    importance_scores = selector.feature_importances_
+
+    return selected_indexes, selected_columns, importance_scores
+
 #This function counts the number of usable images taken in the data folder for each letter.
 def analyse_class_distribution(rows):
 
@@ -97,7 +124,7 @@ def analyse_class_distribution(rows):
             if row["valid"] and not all(value == 0 for value in row["features"]):
                 usable_counts[label] += 1
 
-    print("\n----CLASS DISTRIBUTION-----")
+    print("\n Class Distrobution ")
 
     for letter in LETTERS:
         print(f"{letter}: {class_counts[letter]} images "
@@ -144,9 +171,14 @@ def check_data_quality(rows):
     return failed_detections, invalid_rows, duplicates
 
 # This function calculates the minimum, maximum, mean, and standard deviation of the landmark data.
-def analyse_feature_ranges(rows):
+def analyse_feature_ranges(rows, selected_indexes= None):
 
-    feature_data = {column: [] for column in FEATURE_COLUMNS}
+    if selected_indexes is None:
+        selected_indexes = range(63)
+
+    selected_columns = [FEATURE_COLUMNS[i] for i in selected_indexes]
+
+    feature_data = {column: [] for column in selected_columns}
 
     for row in rows:
 
@@ -159,10 +191,11 @@ def analyse_feature_ranges(rows):
             continue
 
         # Appending the feature values to the corresponding lists in the feature data dictionary
-        for column, value in zip(FEATURE_COLUMNS, row["features"]):
-            feature_data[column].append(value)
+        for index in selected_indexes:
+            column = FEATURE_COLUMNS[index]
+            feature_data[column].append(row["features"][index])
 
-    print("\n-----FEATURE STATISTICS------")
+    print("\n Feature stats")
 
     for column, values in feature_data.items():
 
@@ -204,42 +237,76 @@ def plot_class_distribution(class_counts):
     plt.show()
 
 # This plots a boxplot showing standard diviations of all axis and coordinates of the images and landmarks.
-def plot_feature_distributions(rows):
+def plot_feature_distributions(rows, selected_indexes, importance_scores):
 
     OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
 
+    if selected_indexes is None:
+        selected_indexes = range(63)
+
     axis_data = {
-        "x": [[] for _ in range(21)],
-        "y": [[] for _ in range(21)],
-        "z": [[] for _ in range(21)]}
+        "x": [],
+        "y": [],
+        "z": []
+    }
 
     for row in rows:
-        # Discarding invalid rows that were detected in mediapipe.
+
+        # Discarding invalid rows and failed detections
         if not row["valid"]:
             continue
 
-        # Discarding the rows with all 0s
         if all(value == 0 for value in row["features"]):
             continue
 
-        for i in range(21):
-            axis_data["x"][i].append(row["features"][i * 3])
-            axis_data["y"][i].append(row["features"][i * 3 + 1])
-            axis_data["z"][i].append(row["features"][i * 3 + 2])
+        for index in selected_indexes:
 
-    # Creating 3 boxplots for each axis, they will each be savesd as a separate image file in the output directory
+            # Getting the original landmark number and coordinate axis
+            column = FEATURE_COLUMNS[index]
+            axis = column[0]
+
+            axis_data[axis].append(row["features"][index])
+
+        # Creating 3 boxplots for each axis
     for axis in ["x", "y", "z"]:
+        # Getting the selected features for this axis, ordered by importance
+        selected_axis_indexes = [
+            i for i in selected_indexes
+            if FEATURE_COLUMNS[i][0] == axis
+        ]
 
-        plt.figure(figsize=(12, 5))
+        # Sorting features from most important to least important
+        selected_axis_indexes.sort(key=lambda i: importance_scores[i], reverse=True)
 
-        plt.boxplot(axis_data[axis])
+        selected_axis_columns = [FEATURE_COLUMNS[i] for i in selected_axis_indexes]
+
+        # Getting the values for each selected feature
+        axis_values = [
+            [
+                row["features"][i]
+                for row in rows
+                if row["valid"] and not all(v == 0 for v in row["features"])
+            ]
+            for i in selected_indexes
+            if FEATURE_COLUMNS[i][0] == axis
+        ]
+
+        plt.figure(figsize=(14, 6))
+
+        plt.boxplot(axis_values)
 
         # Adding titles and labels to the boxplot
-        plt.title(f"Distribution of {axis.upper()} Coordinates")
-        plt.xlabel("Landmark Number")
+        plt.title(f"Selected {axis.upper()} Feature Distributions")
+        plt.xlabel("Selected Features")
         plt.ylabel(f"{axis.upper()} Coordinate")
 
-        plt.xticks(range(1, 22))
+        # Showing the actual feature names along the bottom
+        plt.xticks(
+            range(1, len(selected_axis_columns) + 1),
+            selected_axis_columns,
+            rotation=90
+        )
+
         plt.tight_layout()
 
         plt.savefig(OUTPUT_PATH / f"{axis}_coordinate_distribution.png")
@@ -252,21 +319,28 @@ def main():
         print("Dataset not found:", DATA_PATH)
         return
 
+    if not MODEL_PATH.exists():
+        print("Trained model not found:", MODEL_PATH)
+        return
+
     rows = load_dataset()
 
     print("Total rows loaded:", len(rows))
 
-    class_counts = analyse_class_distribution(rows)
+    # Load the 40 features selected by the trained model
+    selected_indexes, selected_columns, importance_scores = load_selected_features()
 
-    check_data_quality(rows)
+    # Analyse only the selected features
+    analyse_feature_ranges(rows, selected_indexes)
 
-    analyse_feature_ranges(rows)
-
-    #Creating plots
-    plot_class_distribution(class_counts)
-    plot_feature_distributions(rows)
+    # Generate the three selected feature charts
+    plot_feature_distributions(rows, selected_indexes, importance_scores)
 
     print("\nAnalysis finished.")
     print("Charts saved to:", OUTPUT_PATH)
 
-main()
+
+if __name__ == "__main__":
+    main()
+
+

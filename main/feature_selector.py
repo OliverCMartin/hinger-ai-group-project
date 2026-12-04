@@ -46,6 +46,11 @@ class FeatureSelector(BaseEstimator, TransformerMixin):
 
         importance_scores = model.feature_importances_
 
+        #this was changed to allow for the addition of sorting the most important
+        #landmarks in the data_analysis graphs.
+        # Save the importance scores so they can be used for analysis
+        self.feature_importances_ = importance_scores
+
         # Keep the most important features
         self.selected_indexes_ = np.argsort(importance_scores)[-self.number_of_features:]
 
