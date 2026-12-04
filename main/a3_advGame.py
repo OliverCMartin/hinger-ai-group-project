@@ -68,7 +68,7 @@ def get_move(camera, tracker, data, labels, gui):
             try:
                 cropped_image = crop_hand(original_frame, initial_landmarks)
                 landmarks = tracker.process_frame(cropped_image)
-            except Exception:
+            except (ValueError, IndexError, ZeroDivisionError, RuntimeError, cv2.error):
                 landmarks = None
         else:
             landmarks = None
@@ -216,13 +216,6 @@ def generate_board(rows=5, cols=5, active_prob=0.55, min_active=6):
 
 
 def tester():
-    grid = [
-        [1, 1, 0, 0, 1],
-        [1, 1, 0, 0, 0],
-        [0, 0, 1, 1, 1],
-        [0, 0, 0, 1, 1],
-        [0, 0, 0, 0, 1],
-    ]
 
     state = State(generate_board())
     agent1 = Agent("AI_Agent")

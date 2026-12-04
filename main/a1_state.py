@@ -22,6 +22,7 @@ for the agent class and calculates the cost of a move.
 
 import copy
 
+
 class State:
 
     directions = ((-1, -1), (0, -1), (1, -1), (-1, 0), (1, 0), (-1, 1), (0, 1), (1, 1))

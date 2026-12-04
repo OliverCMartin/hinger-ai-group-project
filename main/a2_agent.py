@@ -20,7 +20,7 @@ Group: A03
 '''
 import copy
 
-from a1_state import State
+#from a1_state import State UNUSED!! (supposedly)
 
 
 class Agent:

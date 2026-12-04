@@ -25,7 +25,6 @@ import csv
 from pathlib import Path
 
 import cv2
-import mediapipe as mp
 from hand_tracking import HandTracker
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
