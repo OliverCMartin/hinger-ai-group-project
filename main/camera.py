@@ -25,11 +25,12 @@ and live ASL guesture recognition.
 '''
 
 
+#import math unused?
+
 import cv2
 from collect_images import crop_hand
 from hand_tracking import HandTracker
 from knn import knn_prediction, load_dataset
-import math
 
 '''
 #Due to the new landmark dataset, the landmarks also now need to be normalised before being used for detection.

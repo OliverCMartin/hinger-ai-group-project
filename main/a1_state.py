@@ -15,7 +15,7 @@ Group: A03
 100515689
 
 - Overview -
-
+dont forget!
 
 '''
 
@@ -117,10 +117,10 @@ class State:
 
 
 
-    
 
 
-'''def tester():
+
+def tester():
     s1_grid = [
         [1, 1, 0, 0, 1],
         [1, 1, 0, 0, 0],
@@ -134,6 +134,6 @@ class State:
     print(sa.isHinger(2, 2))    # should return true
     print(sa.isHinger(0, 0))    # should return false
     print(sa.getMoveCost(3,4))  # should return a cost of 4
-    
+
 if __name__ == "__main__":
-    tester()'''
+    tester()

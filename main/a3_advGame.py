@@ -1,8 +1,32 @@
+'''
+
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
+
+- Group -
+
+Group: A03
+
+- Authors -
+
+100511209
+100515773
+100485591
+100515689
+
+- Overview -
+dont forget!
+
+'''
+
+
 import time
+
 import cv2
 from a1_state import State
 from a2_agent import Agent
 from collect_images import crop_hand
+from gui import HingerGUI
 from hand_tracking import HandTracker
 from knn import knn_prediction, load_dataset
 
@@ -15,11 +39,17 @@ def game_over(state):
     return True
 
 
-def get_move(camera, tracker, data, labels):
+def get_move(camera, tracker, data, labels, gui):
+
+    if gui.closed:
+        return "Z"
+
     print("\n[Human Turn] Show your ASL sign to the camera.")
     print("Press 'ENTER' to lock in your move, or 'Q' to quit/resign.")
 
     previous_prediction = None
+    hold_start = None
+    hold_duration = 1.5
 
     while True:
         success, frame = camera.read()
@@ -46,44 +76,33 @@ def get_move(camera, tracker, data, labels):
 
         if landmarks is not None:
             prediction = knn_prediction(data, labels, landmarks, k=5)
-            if prediction != previous_prediction:
+            if prediction != previous_prediction or hold_start is None:
                 previous_prediction = prediction
+                hold_start = time.time()
 
-            cv2.putText(
-                display_frame,
-                prediction,
-                (30, 50),
-                cv2.FONT_HERSHEY_SIMPLEX,
-                1,
-                (0, 255, 0),
-                2,
-                cv2.LINE_AA,
-            )
-        
+            elapsed = time.time() - hold_start
+            gui.update_camera(display_frame, prediction, elapsed * 1000)
 
-        cv2.imshow("Hinger Game - ASL Input (Press ENTER to Play)", display_frame)
+            if elapsed >= hold_duration:
+                gui.update_camera(display_frame, prediction, 0)
+                return prediction
+        else:
+            previous_prediction = None
+            hold_start = None
+            gui.update_camera(display_frame, "", 0)
 
-        key = cv2.waitKey(1) & 0xFF
 
-        if key == 32:
-            if previous_prediction is not None:
-                print(f"-> Move captured via ASL: {previous_prediction}")
-                return previous_prediction
-            else:
-                print("No hand/gesture detected clearly. Try again.")
-
-        elif key == ord("q") or key == ord("Q"):
-            print("Resigning game...")
-            return "Z"
-
- 
 def play(state, agent1=None, agent2=None):
     score1 = 100
     score2 = 100
 
+    current_player = 1
     current_agent = agent1
 
-    print("Loading ASL dataset and initializing camera...")
+    winner = None
+    winning_score = 0
+
+    print("Loading ASL dataset and initializing camera + GUI...")
     data, labels = load_dataset()
     camera = cv2.VideoCapture(0)
     tracker = HandTracker()
@@ -92,36 +111,39 @@ def play(state, agent1=None, agent2=None):
         print("Error: Camera could not be opened.")
         return None
 
+    gui = HingerGUI()
+    last_move = None
+
     try:
+
         while not game_over(state):
             print("\nCurrent grid:")
             print(state)
 
+            turn_text = f"Player {current_player}'s turn"
+            gui.update_board(state, score1, score2, turn_text, last_move)
+
             if current_agent is None:
-                move = get_move(camera, tracker, data, labels)
+                move = get_move(camera, tracker, data, labels, gui)
             else:
                 print(f"{current_agent.name} is thinking...")
                 for _ in range(3):
                     time.sleep(0.3)
                     print(".", end="", flush=True)
                 print()
-                
+
                 move = current_agent.next_move(state, "minimax")
 
                 if isinstance(move, tuple):
                     row, col = move
                     move = chr(row * 5 + col + ord("A"))
 
-
-            if state.grid[row][col] < 0:
-                        print("Cell unavailable. Please choose another move.")
-                        continue
-
             if move == "Z":
-                if current_agent == agent1:
-                    return "Player 2", score2
+                if current_player == 1:
+                    winner, winning_score = "Player 2", score2
                 else:
-                    return "Player 1", score1
+                    winner, winning_score = "Player 1", score1
+                break
 
             if move is None:
                 print("No valid move received.")
@@ -146,30 +168,40 @@ def play(state, agent1=None, agent2=None):
             print(f"Move played: {move} | Points for move: {points}")
 
             state.move(move)
+            last_move = (row, col)
 
-            if current_agent == agent1:
+            if current_player == 1:
                 score1 += points
+                current_player = 2
                 current_agent = agent2
             else:
                 score2 += points
+                current_player = 1
                 current_agent = agent1
 
             print(f"AI Score: {score1} | Human Score: {score2}")
             print("-----------------------------")
 
-        if score1 > score2:
-            winner = "Human" if agent1 is None else agent1.name
-            return winner, score1
-        elif score2 > score1:
-            winner = "Human" if agent2 is None else agent2.name
-            return winner, score2
+        if winner is None and not gui.closed:
+            if score1 > score2:
+                winner = "Human" if agent1 is None else agent1.name
+                winning_score = score1
+            elif score2 > score1:
+                winner = "Human" if agent2 is None else agent2.name
+                winning_score = score2
+            else:
+                winner = "Draw"
+                winning_score = score1
 
-        return "Draw", score1
+        gui.update_board(state, score1, score2, "Game Over", last_move)
+        gui.show_winner(winner, score1, score2)
+        gui.root.mainloop()
+        return winner, winning_score
 
     finally:
         tracker.close()
         camera.release()
-        cv2.destroyAllWindows()
+        gui.close()
 
 
 def tester():
@@ -184,9 +216,11 @@ def tester():
     state = State(grid)
     agent1 = Agent("AI_Agent")
 
-    winner, score = play(state, agent1, None)
 
-    print(f"\nGame Over! Winner: {winner} with Score: {score}")
+    result = play(state, agent1, None)
+    if result is not None:
+        winner, score = result
+        print(f"\nGame Over! Winner: {winner} with Score: {score}")
 
 
 if __name__ == "__main__":

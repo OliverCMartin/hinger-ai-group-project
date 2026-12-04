@@ -20,9 +20,9 @@ Group: A03
 '''
 
 import time
+
 from a1_state import State
 from a2_agent import Agent
-
 
 
 def game_over(state):
@@ -48,7 +48,7 @@ def play(state, agent1=None, agent2=None):
         else:
 
             print("AI thinking")
-        
+
             for _ in range(3):
                 time.sleep(0.5)
                 print(".", end="", flush=True)
@@ -154,8 +154,3 @@ def tester():
 
 if __name__ == "__main__":
     tester()
-    
-
-
-
-
