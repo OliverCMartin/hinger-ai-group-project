@@ -44,18 +44,21 @@ class HingerGUI:
 
         self.current_photo = None
 
+        self.gameContainer = tk.Frame(self.root, bg="azure")
+        self.gameContainer.pack(fill="both", expand=True)
+
         self.gameFrame = tk.Frame(
-            self.root,
+            self.gameContainer,
             bg="azure"
-            )
+        )
         self.gameFrame.pack(side="left", padx=20, pady=20)
 
         self.camFrame = tk.Frame(
-            self.root,
+            self.gameContainer,
             bg="azure"
-            )
+        )
         self.camFrame.pack(side="right", fill="both", expand=True,
-                           padx=20, pady=20)
+                            padx=20, pady=20)
 
         self.score1Label = tk.Label(
             self.gameFrame,
@@ -128,6 +131,9 @@ class HingerGUI:
         )
         self.camLabel.pack(pady=10)
 
+        self.menu_done = tk.BooleanVar(value=False)
+        self.build_menu()
+
     def update_board(self, state, score1, score2, turn_text, last_move=None):
 
         self.score1Label.config(text=f"Player 1: {score1}")
@@ -189,10 +195,90 @@ class HingerGUI:
     def close(self):
         try:
             self.closed = True
+            self.menu_done.set(True)
             self.root.destroy()
         except tk.TclError:
             pass
         #closes the window when the game is quit
+
+    def build_menu(self):
+        #builds the menu ui!
+        options = ["Human", "Minimax", "Alphabeta", "Alg 3"]
+
+        self.menuFrame = tk.Frame(self.root, bg="azure")
+
+        center_frame = tk.Frame(self.menuFrame, bg="azure")
+        center_frame.place(relx=0.5, rely=0.5, anchor="center")
+
+        title_label = tk.Label(
+            center_frame,
+            text="Hinger Setup",
+            font=("Arial", 36, "bold"),
+            bg="azure",
+        )
+        title_label.grid(row=0, column=0, columnspan=3, pady=(0, 30))
+
+        #player 1
+        tk.Label(
+            center_frame,
+            text="Player 1",
+            font=("Arial", 24),
+            bg="azure",
+        ).grid(row=1, column=0, padx=20, pady=(0, 10))
+
+        self.p1_combo = ttk.Combobox(
+            center_frame,
+            values=options,
+            state="readonly",
+            font=("Arial", 18),
+            width=14,
+        )
+        self.p1_combo.set("Human")
+        self.p1_combo.grid(row=2, column=0, padx=20)
+
+        #player 2
+        tk.Label(
+            center_frame,
+            text="Player 2",
+            font=("Arial", 24),
+            bg="azure",
+        ).grid(row=1, column=1, padx=20, pady=(0, 10))
+
+        self.p2_combo = ttk.Combobox(
+            center_frame,
+            values=options,
+            state="readonly",
+            font=("Arial", 18),
+            width=14,
+        )
+        self.p2_combo.set("Minimax")
+        self.p2_combo.grid(row=2, column=1, padx=20)
+
+        #play btn
+        play_btn = tk.Button(
+            center_frame,
+            text="Play",
+            font=("Arial", 24, "bold"),
+            width=10,
+            height=2,
+            command=lambda: self.menu_done.set(True),
+        )
+        play_btn.grid(row=2, column=2, padx=30)
+
+    def show_menu(self):
+        #shows the menu!
+        self.gameContainer.pack_forget()
+        self.menuFrame.pack(fill="both", expand=True)
+        self.menu_done.set(False)
+        self.root.wait_variable(self.menu_done)
+
+        if self.closed:
+            return None
+
+        self.menuFrame.pack_forget()
+        self.gameContainer.pack(fill="both", expand=True)
+        return self.p1_combo.get(), self.p2_combo.get()
+
 
 
     #deprecated
@@ -234,4 +320,8 @@ class HingerGUI:
 
 if __name__ == "__main__":
     app = HingerGUI()
-    app.root.mainloop()
+    #game UI
+    #app.root.mainloop()
+
+    #menu UI
+    print(app.show_menu())
