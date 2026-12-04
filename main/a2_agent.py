@@ -18,8 +18,10 @@ Group: A03
 
 
 '''
-import copy 
+import copy
+
 from a1_state import State
+
 
 class Agent:
     def __init__(self, name):
@@ -32,10 +34,10 @@ class Agent:
 
 
     def minimax(self, state, depth, isMaximising, score_diff):
-        
+
         if depth == 2: #check if state is terminal or max depth reached
             return score_diff
-        
+
         moves = state.successorsWithMoves()
 
         if isMaximising:
@@ -84,10 +86,10 @@ class Agent:
                 child = copy.deepcopy(mv[1])
                 child_score = score_diff + mv[2]
                 best = min(best, self.alphabeta(child, depth+1, True, child_score, alpha, beta))
-            
+
                 if best <= alpha:
                      return best
-            
+
                 beta = min(beta, best)
 
 
@@ -107,7 +109,7 @@ class Agent:
                 endScore = self.minimax(child, 0, False, mv[2])
             elif mode == "alphabeta":
                 endScore = self.alphabeta(child, 0, False, mv[2], -1000000, 1000000)
-            
+
             state = originalState
             #print("Best next score:", endScore)
             #print("Current best score:", bestScore)
@@ -144,9 +146,3 @@ class Agent:
 
 
 tester()'''
-
-
-
-
-
-    

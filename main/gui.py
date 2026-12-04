@@ -15,7 +15,7 @@ Group: A03
 100515689
 
 - Overview -
-tbd tomorrow or something
+HingerGUI class provides a GUI for easy visualisation of the game state.
 
 '''
 

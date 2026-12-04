@@ -15,11 +15,12 @@ Group: A03
 100515689
 
 - Overview -
-dont forget!
+this program along with a3_game.py control the game loop. keeps scores, alternates turns, validates moves, ends the game etc.
 
 '''
 
 
+import random
 import time
 
 import cv2
@@ -203,6 +204,16 @@ def play(state, agent1=None, agent2=None):
         camera.release()
         gui.close()
 
+def generate_board(rows=5, cols=5, active_prob=0.55, min_active=6):
+    while True:
+        grid = [
+            [1 if random.random() < active_prob else 0 for _ in range(cols)]
+            for _ in range(rows)
+        ]
+        active_count = sum(cell > 0 for row in grid for cell in row)
+        if active_count >= min_active:
+            return grid
+
 
 def tester():
     grid = [
@@ -213,7 +224,7 @@ def tester():
         [0, 0, 0, 0, 1],
     ]
 
-    state = State(grid)
+    state = State(generate_board())
     agent1 = Agent("AI_Agent")
 
 

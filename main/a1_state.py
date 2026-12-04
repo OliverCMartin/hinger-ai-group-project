@@ -15,7 +15,8 @@ Group: A03
 100515689
 
 - Overview -
-dont forget!
+Controls game state: making a move, detecting regions, hingers, generates possible next states
+for the agent class and calculates the cost of a move.
 
 '''
 

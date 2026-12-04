@@ -15,7 +15,7 @@ Group: A03
 100515689
 
 - Overview -
-
+this program along with a3_advGame.py control the game loop. keeps scores, alternates turns, validates moves, ends the game etc.
 
 '''
 
