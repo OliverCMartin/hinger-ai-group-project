@@ -42,9 +42,6 @@ def game_over(state):
 
 def get_move(camera, tracker, data, labels, gui):
 
-    if gui.closed:
-        return "Z"
-
     print("\n[Human Turn] Show your ASL sign to the camera.")
     print("Press 'ENTER' to lock in your move, or 'Q' to quit/resign.")
 
@@ -53,6 +50,9 @@ def get_move(camera, tracker, data, labels, gui):
     hold_duration = 1.5
 
     while True:
+        if gui.closed:
+            return "Z"
+
         success, frame = camera.read()
 
         if not success:
@@ -93,111 +93,123 @@ def get_move(camera, tracker, data, labels, gui):
             gui.update_camera(display_frame, "", 0)
 
 
-def play(state, agent1=None, agent2=None):
+def play(state, agent1, agent2, camera, tracker, data, labels, gui):
     score1 = 100
     score2 = 100
 
     current_player = 1
     current_agent = agent1
-
+    last_move = None
     winner = None
-    winning_score = 0
 
+    while not game_over(state):
+        if gui.closed:
+            break
+
+        print("\nCurrent grid:")
+        print(state)
+
+        turn_text = f"Player {current_player}'s turn"
+        gui.update_board(state, score1, score2, turn_text, last_move)
+
+        if current_agent is None:
+            move = get_move(camera, tracker, data, labels, gui)
+        else:
+            print(f"{current_agent.name} is thinking...")
+            for _ in range(3):
+                time.sleep(0.3)
+                print(".", end="", flush=True)
+            print()
+
+            move = current_agent.next_move(state, "minimax")
+
+            if isinstance(move, tuple):
+                row, col = move
+                move = chr(row * 5 + col + ord("A"))
+
+        if move == "Z":
+            if current_player == 1:
+                winner = "Player 2"
+            else:
+                winner = "Player 1"
+            break
+
+        if move is None:
+            print("No valid move received.")
+            continue
+
+        value = ord(move.upper()) - ord("A")
+
+        if value < 0 or value > 24:
+            print("Invalid move letter")
+            continue
+
+        row, col = divmod(value, 5)
+
+        if state.grid[row][col] <= 0:
+            print("Cell unavailable. Please choose another move.")
+            continue
+
+        cost = state.getMoveCost(row, col)
+        bonus = 100 if state.isHinger(row, col) else 0
+        points = bonus - cost
+
+        print(f"Move played: {move} | Points for move: {points}")
+
+        state.move(move)
+        last_move = (row, col)
+
+        if current_player == 1:
+            score1 += points
+            current_player = 2
+            current_agent = agent2
+        else:
+            score2 += points
+            current_player = 1
+            current_agent = agent1
+
+        print(f"AI Score: {score1} | Human Score: {score2}")
+        print("-----------------------------")
+
+    if winner is None:
+        if score1 > score2:
+            winner = "Human" if agent1 is None else agent1.name
+        elif score2 > score1:
+            winner = "Human" if agent2 is None else agent2.name
+        else:
+            winner = "Draw"
+
+    if not gui.closed:
+        gui.update_board(state, score1, score2, "Game Over", last_move)
+
+    return winner, score1, score2
+
+
+def run_app():
     print("Loading ASL dataset and initializing camera + GUI...")
-    data, labels = load_dataset()
     camera = cv2.VideoCapture(0)
-    tracker = HandTracker()
-
     if not camera.isOpened():
         print("Error: Camera could not be opened.")
-        return None
+        return
 
+    data, labels = load_dataset()
+    tracker = HandTracker()
     gui = HingerGUI()
-    last_move = None
 
     try:
+        # once agent.py is done implement the player choices from menu.
+        grid = generate_board()
+        state = State(grid)
+        agent1 = Agent("AI_Agent")
+        agent2 = None
 
-        while not game_over(state):
-            print("\nCurrent grid:")
-            print(state)
+        winner, score1, score2 = play(state, agent1, agent2, camera, tracker, data, labels, gui)
 
-            turn_text = f"Player {current_player}'s turn"
-            gui.update_board(state, score1, score2, turn_text, last_move)
+        print(f"\nGame Over! Winner: {winner} | Scores: {score1} - {score2}")
 
-            if current_agent is None:
-                move = get_move(camera, tracker, data, labels, gui)
-            else:
-                print(f"{current_agent.name} is thinking...")
-                for _ in range(3):
-                    time.sleep(0.3)
-                    print(".", end="", flush=True)
-                print()
-
-                move = current_agent.next_move(state, "minimax")
-
-                if isinstance(move, tuple):
-                    row, col = move
-                    move = chr(row * 5 + col + ord("A"))
-
-            if move == "Z":
-                if current_player == 1:
-                    winner, winning_score = "Player 2", score2
-                else:
-                    winner, winning_score = "Player 1", score1
-                break
-
-            if move is None:
-                print("No valid move received.")
-                continue
-
-            value = ord(move.upper()) - ord("A")
-
-            if value < 0 or value > 24:
-                print("Invalid move letter")
-                continue
-
-            row, col = divmod(value, 5)
-
-            if state.grid[row][col] <= 0:
-                print("Cell unavailable. Please choose another move.")
-                continue
-
-            cost = state.getMoveCost(row, col)
-            bonus = 100 if state.isHinger(row, col) else 0
-            points = bonus - cost
-
-            print(f"Move played: {move} | Points for move: {points}")
-
-            state.move(move)
-            last_move = (row, col)
-
-            if current_player == 1:
-                score1 += points
-                current_player = 2
-                current_agent = agent2
-            else:
-                score2 += points
-                current_player = 1
-                current_agent = agent1
-
-            print(f"AI Score: {score1} | Human Score: {score2}")
-            print("-----------------------------")
-
-        if winner is None and not gui.closed:
-            if score1 > score2:
-                winner = "Human" if agent1 is None else agent1.name
-                winning_score = score1
-            elif score2 > score1:
-                winner = "Human" if agent2 is None else agent2.name
-                winning_score = score2
-            else:
-                winner = "Draw"
-                winning_score = score1
-
-        gui.update_board(state, score1, score2, "Game Over", last_move)
-        gui.show_winner(winner, score1, score2)
-        gui.root.mainloop()
-        return winner, winning_score
+        if not gui.closed:
+            gui.show_winner(winner, score1, score2)
+            gui.root.mainloop()  # TODO: Swap for wait_variable() once Play Again buttons are added
 
     finally:
         tracker.close()
@@ -215,6 +227,7 @@ def generate_board(rows=5, cols=5, active_prob=0.55, min_active=6):
             return grid
 
 
+#deprecated
 def tester():
 
     state = State(generate_board())
@@ -228,4 +241,4 @@ def tester():
 
 
 if __name__ == "__main__":
-    tester()
+    run_app()
