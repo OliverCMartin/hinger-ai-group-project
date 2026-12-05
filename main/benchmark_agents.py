@@ -5,10 +5,10 @@ from a1_state import State
 from a3_advGame import create_player, game_over, generate_board, log_game
 
 #SETTINGS ⛭⛭⛭!
-PLAYER_1 = "Minimax"
-PLAYER_2 = "Alphabeta"
-NUM_GAMES = 10
-OUTPUT_NAME = "minimax-vs-alphabeta"
+PLAYER_1 = "Alphabeta"
+PLAYER_2 = "Monte Carlo"
+NUM_GAMES = 100
+OUTPUT_NAME = "alphabeta-vs-montecarlo"
 OVERWRITE = True
 
 def play_headless(state, player1, player2):
@@ -27,7 +27,7 @@ def play_headless(state, player1, player2):
 
     while not game_over(state):
         turn_start = time.perf_counter()
-        move = current_agent.next_move(state, current_mode)
+        move = current_agent.next_move(state, current_mode)[0]
         turn_ms = (time.perf_counter() - turn_start) * 1000
 
         if isinstance(move, tuple):
