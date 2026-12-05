@@ -219,7 +219,7 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
 
 def run_app():
     print("Loading ASL dataset and initializing camera + GUI...")
-    camera = cv2.VideoCapture(1)
+    camera = cv2.VideoCapture(0)
     if not camera.isOpened():
         print("Error: Camera could not be opened.")
         return
