@@ -8,6 +8,7 @@ __pycache__/
 
 # Miscellaneous
 *.pptx
+*.docx
 
 # Distribution / packaging
 .Python
