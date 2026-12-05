@@ -132,9 +132,6 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
             move = get_move(camera, tracker, data, labels, gui)
         else:
             print(f"{current_agent.name} is thinking...")
-            for _ in range(3):
-                time.sleep(0.3)
-                print(".", end="", flush=True)
             print()
 
             move = current_agent.next_move(state, current_mode)
@@ -203,7 +200,7 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
 
 def run_app():
     print("Loading ASL dataset and initializing camera + GUI...")
-    camera = cv2.VideoCapture(0)
+    camera = cv2.VideoCapture(1)
     if not camera.isOpened():
         print("Error: Camera could not be opened.")
         return
