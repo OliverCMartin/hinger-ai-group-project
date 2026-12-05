@@ -135,7 +135,7 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
             time.sleep(0.2)
             print()
 
-            move = current_agent.next_move(state, current_mode)
+            move = current_agent.next_move(state, current_mode)[0]
 
             if isinstance(move, tuple):
                 row, col = move
