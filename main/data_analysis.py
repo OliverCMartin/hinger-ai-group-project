@@ -41,7 +41,7 @@ import numpy as np
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 MODEL_PATH = PROJECT_ROOT / "models" / "best_classifier.joblib" #for loading the top 40 landmarks
 DATA_PATH = PROJECT_ROOT / "data" / "processed" / "landmarks_cleaned.csv" #Change to what csv file you want to be graphed.
-OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "analysis_40"
+OUTPUT_PATH = PROJECT_ROOT / "data" / "processed" / "analysis" #analysis_40
 LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
 FEATURE_COLUMNS = []
 for i in range(21):
@@ -278,6 +278,10 @@ def plot_feature_distributions(rows, selected_indexes, importance_scores):
         # Sorting features from most important to least important
         selected_axis_indexes.sort(key=lambda i: importance_scores[i], reverse=True)
 
+        '''
+        # CHANGE THE ABOVE TO ALLOW STANDARD GRAPH ANALYSIS WITHOUT THE TOP 40 SELECTION
+        selected_axis_indexes.sort()
+        '''
         selected_axis_columns = [FEATURE_COLUMNS[i] for i in selected_axis_indexes]
 
         # Getting the values for each selected feature
@@ -290,6 +294,18 @@ def plot_feature_distributions(rows, selected_indexes, importance_scores):
             for i in selected_indexes
             if FEATURE_COLUMNS[i][0] == axis
         ]
+
+        '''
+        # CHANGE THE ABOVE TO ALLOW STANDARD GRAPH ANALYSIS WITHOUT THE TOP 40 SELECTION
+        axis_values = [
+            [
+                row["features"][i]
+                for row in rows
+                if row["valid"] and not all(v == 0 for v in row["features"])
+            ]
+            for i in selected_axis_indexes
+        ]
+        '''
 
         plt.figure(figsize=(14, 6))
 
@@ -342,3 +358,30 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+'''
+#THIS IS THE MAIN FUNCTION TO PRODUCE THE STANDARD ANALYSIS GRAPHS WITHOUT TOP 40 SELECTION
+def main():
+
+    if not DATA_PATH.exists():
+        print("Dataset not found:", DATA_PATH)
+        return
+
+    rows = load_dataset()
+
+    # Analysing the dataset
+    class_counts = analyse_class_distribution(rows)
+    check_data_quality(rows)
+    analyse_feature_ranges(rows)
+
+    # Generating the charts
+    plot_class_distribution(class_counts)
+    plot_feature_distributions(rows, None, None)
+
+    print("\nAnalysis finished.")
+    print("Charts saved to:", OUTPUT_PATH)
+
+
+if __name__ == "__main__":
+    main()
+'''
