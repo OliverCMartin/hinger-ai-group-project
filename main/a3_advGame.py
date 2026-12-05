@@ -93,12 +93,28 @@ def get_move(camera, tracker, data, labels, gui):
             gui.update_camera(display_frame, "", 0)
 
 
-def play(state, agent1, agent2, camera, tracker, data, labels, gui):
+MODE_MAP = {
+    "Minimax": "minimax",
+    "Alphabeta": "alphabeta",
+    "Monte Carlo": "montecarlo",
+}
+
+
+def create_player(choice, player_num):
+    if choice == "Human":
+        return None, None
+    return Agent(f"Player {player_num} ({choice})"), MODE_MAP[choice]
+
+
+def play(state, player1, player2, camera, tracker, data, labels, gui):
+    agent1, mode1 = player1
+    agent2, mode2 = player2
+
     score1 = 100
     score2 = 100
 
     current_player = 1
-    current_agent = agent1
+    current_agent, current_mode = agent1, mode1
     last_move = None
     winner = None
 
@@ -121,7 +137,7 @@ def play(state, agent1, agent2, camera, tracker, data, labels, gui):
                 print(".", end="", flush=True)
             print()
 
-            move = current_agent.next_move(state, "minimax")
+            move = current_agent.next_move(state, current_mode)
 
             if isinstance(move, tuple):
                 row, col = move
@@ -162,20 +178,20 @@ def play(state, agent1, agent2, camera, tracker, data, labels, gui):
         if current_player == 1:
             score1 += points
             current_player = 2
-            current_agent = agent2
+            current_agent,current_mode = agent2, mode2
         else:
             score2 += points
             current_player = 1
-            current_agent = agent1
+            current_agent,current_mode = agent1, mode1
 
         print(f"AI Score: {score1} | Human Score: {score2}")
         print("-----------------------------")
 
     if winner is None:
         if score1 > score2:
-            winner = "Human" if agent1 is None else agent1.name
+            winner = "Player1" if agent1 is None else agent1.name
         elif score2 > score1:
-            winner = "Human" if agent2 is None else agent2.name
+            winner = "Player2" if agent2 is None else agent2.name
         else:
             winner = "Draw"
 
@@ -187,7 +203,7 @@ def play(state, agent1, agent2, camera, tracker, data, labels, gui):
 
 def run_app():
     print("Loading ASL dataset and initializing camera + GUI...")
-    camera = cv2.VideoCapture(1)
+    camera = cv2.VideoCapture(0)
     if not camera.isOpened():
         print("Error: Camera could not be opened.")
         return
@@ -197,19 +213,29 @@ def run_app():
     gui = HingerGUI()
 
     try:
-        # once agent.py is done implement the player choices from menu.
-        grid = generate_board()
-        state = State(grid)
-        agent1 = Agent("AI_Agent")
-        agent2 = None
+        while not gui.closed:
+            selection = gui.show_menu()
+            if selection is None:
+                break
 
-        winner, score1, score2 = play(state, agent1, agent2, camera, tracker, data, labels, gui)
+            p1_choice, p2_choice = selection
+            player1 = create_player(p1_choice, 1)
+            player2 = create_player(p2_choice, 2)
 
-        print(f"\nGame Over! Winner: {winner} | Scores: {score1} - {score2}")
+            while not gui.closed:
+                state = State(generate_board())
+                winner, score1, score2 = play(
+                    state, player1, player2, camera, tracker, data, labels, gui
+                )
 
-        if not gui.closed:
-            gui.show_winner(winner, score1, score2)
-            gui.root.mainloop()  # TODO: Swap for wait_variable() once Play Again buttons are added
+                if gui.closed:
+                    break
+
+                print(f"\nGame Over! Winner: {winner} | Scores: {score1} - {score2}")
+
+                action = gui.show_winner(winner, score1, score2)
+                if action != "again":
+                    break
 
     finally:
         tracker.close()

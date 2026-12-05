@@ -63,14 +63,16 @@ class HingerGUI:
         self.score1Label = tk.Label(
             self.gameFrame,
             text="Player 1: 0", # should prob change these to reflect player type, as in Player, AI instead of player 1&2
-            font=("Arial", 32)
+            font=("Arial", 32),
+            bg="azure"
         )
         self.score1Label.grid(row=0, column=0, columnspan=2, pady=10)
 
         self.score2Label = tk.Label(
             self.gameFrame,
             text="Player 2: 0",
-            font=("Arial", 32)
+            font=("Arial", 32),
+            bg="azure"
         )
         self.score2Label.grid(row=0, column=3, columnspan=2, pady=10)
 
@@ -99,7 +101,8 @@ class HingerGUI:
         self.turnLabel = tk.Label(
             self.gameFrame,
             text="Player 1's turn",
-            font=("Arial", 48, "bold")
+            font=("Arial", 48, "bold"),
+            bg="azure"
         )
 
         self.turnLabel.grid(
@@ -132,7 +135,10 @@ class HingerGUI:
         self.camLabel.pack(pady=10)
 
         self.menu_done = tk.BooleanVar(value=False)
-        self.build_menu()
+        self._build_menu()
+
+        self.end_action = tk.StringVar(value="")
+        self._build_game_over()
 
     def update_board(self, state, score1, score2, turn_text, last_move=None):
 
@@ -187,23 +193,19 @@ class HingerGUI:
         # takes display_frame straight from get_move in a3_advGame.py, converts it from BGR to RGB
         # -> ImageTk.PhotoImage, sets it on the webcam tk.Label, and calls self.root.update()
 
-    def show_winner(self, winner, score1, score2):
-        self.turnLabel.config(text=f"{winner} wins!\nFinal score: {score1} - {score2}")
-        self.root.update()
-        #updates tue turn/status label to display the winner and final score then calls self.root.update()
-
     def close(self):
         try:
             self.closed = True
             self.menu_done.set(True)
+            self.end_action.set("quit")
             self.root.destroy()
         except tk.TclError:
             pass
         #closes the window when the game is quit
 
-    def build_menu(self):
+    def _build_menu(self):
         #builds the menu ui!
-        options = ["Human", "Minimax", "Alphabeta", "Alg 3"]
+        options = ["Human", "Minimax", "Alphabeta", "Monte Carlo"]
 
         self.menuFrame = tk.Frame(self.root, bg="azure")
 
@@ -279,7 +281,69 @@ class HingerGUI:
         self.gameContainer.pack(fill="both", expand=True)
         return self.p1_combo.get(), self.p2_combo.get()
 
+    def _build_game_over(self):
+            self.gameOverFrame = tk.Frame(self.root, bg="azure")
 
+            center_frame = tk.Frame(self.gameOverFrame, bg="azure")
+            center_frame.place(relx=0.5, rely=0.5, anchor="center")
+
+            self.winnerLabel = tk.Label(
+                center_frame,
+                text="",
+                font=("Arial", 48, "bold"),
+                bg="azure",
+            )
+            self.winnerLabel.grid(row=0, column=0, columnspan=2, pady=(0, 15))
+
+            self.endScoreLabel = tk.Label(
+                center_frame,
+                text="",
+                font=("Arial", 28),
+                bg="azure",
+            )
+            self.endScoreLabel.grid(row=1, column=0, columnspan=2, pady=(0, 40))
+
+            again_btn = tk.Button(
+                center_frame,
+                text="Again",
+                font=("Arial", 24, "bold"),
+                width=10,
+                height=2,
+                command=lambda: self.end_action.set("again"),
+            )
+            again_btn.grid(row=2, column=0, padx=20)
+
+            menu_btn = tk.Button(
+                center_frame,
+                text="Menu",
+                font=("Arial", 24, "bold"),
+                width=10,
+                height=2,
+                command=lambda: self.end_action.set("menu"),
+            )
+            menu_btn.grid(row=2, column=1, padx=20)
+
+    def show_winner(self, winner, score1, score2):
+        title_text = "It's a Draw!" if winner == "Draw" else f"{winner} wins!"
+        self.winnerLabel.config(text=title_text)
+        self.endScoreLabel.config(text=f"END SCORE: {score1} - {score2}")
+
+        self.gameContainer.pack_forget()
+        self.gameOverFrame.pack(fill="both", expand=True)
+
+        self.end_action.set("")
+        self.root.wait_variable(self.end_action)
+
+        if self.closed:
+            return None
+
+        action = self.end_action.get()
+        self.gameOverFrame.pack_forget()
+
+        if action == "again":
+            self.gameContainer.pack(fill="both", expand=True)
+
+        return action
 
     #deprecated
     def test_board(self):
@@ -324,4 +388,7 @@ if __name__ == "__main__":
     #app.root.mainloop()
 
     #menu UI
-    print(app.show_menu())
+    #print(app.show_menu())
+
+    #gameover UI
+    #print(app.show_winner())
