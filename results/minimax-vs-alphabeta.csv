@@ -1,0 +1,11 @@
+player1,player2,winner,score1,score2,total_moves,p1_avg_ms,p2_avg_ms,move_history
+Minimax,Alphabeta,Player 1 (Minimax),290,189,13,157.77,41.87,F-A-H-O-L-C-S-D-E-I-J-T-X
+Minimax,Alphabeta,Player 1 (Minimax),292,193,12,112.14,27.12,H-S-R-A-C-M-K-O-X-P-Q-U
+Minimax,Alphabeta,Player 1 (Minimax),85,84,16,440.62,78.81,U-Y-A-B-G-E-D-J-I-L-H-R-N-O-S-T
+Minimax,Alphabeta,Player 1 (Minimax),292,94,11,79.83,20.43,X-A-R-C-M-B-L-F-H-T-U
+Minimax,Alphabeta,Player 2 (Alphabeta),79,83,18,748.27,120.3,D-E-V-A-B-F-G-K-L-Q-O-M-N-R-S-T-X-Y
+Minimax,Alphabeta,Player 1 (Minimax),90,89,13,97.33,48.13,O-Y-C-B-F-H-L-M-R-P-Q-U-V
+Minimax,Alphabeta,Player 1 (Minimax),192,191,13,98.85,72.81,P-S-E-J-K-M-H-A-B-F-G-T-U
+Minimax,Alphabeta,Player 2 (Alphabeta),190,192,13,97.22,41.71,D-G-A-C-E-P-M-N-O-S-T-X-Y
+Minimax,Alphabeta,Player 2 (Alphabeta),186,281,17,529.95,132.11,G-A-C-D-U-P-V-Q-W-H-R-O-I-L-S-T-Y
+Minimax,Alphabeta,Player 2 (Alphabeta),85,182,17,577.58,404.26,X-E-O-T-W-C-B-F-H-U-G-K-M-L-P-Q-V

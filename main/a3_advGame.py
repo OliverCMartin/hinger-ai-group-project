@@ -20,8 +20,10 @@ this program along with a3_game.py control the game loop. keep scores, alternate
 '''
 
 
+import csv
 import random
 import time
+from pathlib import Path
 
 import cv2
 from a1_state import State
@@ -113,6 +115,10 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
     score1 = 100
     score2 = 100
 
+    move_history = []
+    p1_times = []
+    p2_times = []
+
     current_player = 1
     current_agent, current_mode = agent1, mode1
     last_move = None
@@ -128,11 +134,11 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
         turn_text = f"Player {current_player}'s turn"
         gui.update_board(state, score1, score2, turn_text, last_move)
 
+        turn_start = time.perf_counter()
         if current_agent is None:
             move = get_move(camera, tracker, data, labels, gui)
         else:
             print(f"{current_agent.name} is thinking...")
-            time.sleep(0.2)
             print()
 
             move = current_agent.next_move(state, current_mode)
@@ -140,6 +146,7 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
             if isinstance(move, tuple):
                 row, col = move
                 move = chr(row * 5 + col + ord("A"))
+        turn_ms = (time.perf_counter() - turn_start) * 1000
 
         if move == "Z":
             if current_player == 1:
@@ -171,32 +178,43 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
         print(f"Move played: {move} | Points for move: {points}")
 
         state.move(move)
+        move_history.append(move.upper())
+        if current_player == 1:
+            p1_times.append(turn_ms)
+        else:
+            p2_times.append(turn_ms)
+
         last_move = (row, col)
 
         if current_player == 1:
             score1 += points
             current_player = 2
-            current_agent,current_mode = agent2, mode2
+            current_agent, current_mode = agent2, mode2
         else:
             score2 += points
             current_player = 1
-            current_agent,current_mode = agent1, mode1
+            current_agent, current_mode = agent1, mode1
 
         print(f"AI Score: {score1} | Human Score: {score2}")
         print("-----------------------------")
 
     if winner is None:
         if score1 > score2:
-            winner = "Player1" if agent1 is None else agent1.name
+            winner = "Player 1" if agent1 is None else agent1.name
         elif score2 > score1:
-            winner = "Player2" if agent2 is None else agent2.name
+            winner = "Player 2" if agent2 is None else agent2.name
         else:
             winner = "Draw"
 
     if not gui.closed:
         gui.update_board(state, score1, score2, "Game Over", last_move)
 
-    return winner, score1, score2
+    stats = {
+        "moves": move_history,
+        "p1_avg_ms": sum(p1_times) / len(p1_times) if p1_times else 0,
+        "p2_avg_ms": sum(p2_times) / len(p2_times) if p2_times else 0,
+    }
+    return winner, score1, score2, stats
 
 
 def run_app():
@@ -224,12 +242,14 @@ def run_app():
             while not gui.closed:
                 gui.show_game(show_camera=has_human)
                 state = State(generate_board())
-                winner, score1, score2 = play(
+                winner, score1, score2, stats = play(
                     state, player1, player2, camera, tracker, data, labels, gui
                 )
 
                 if gui.closed:
                     break
+
+                log_game(p1_choice, p2_choice, winner, score1, score2, stats)
 
                 print(f"\nGame Over! Winner: {winner} | Scores: {score1} - {score2}")
 
@@ -252,6 +272,28 @@ def generate_board(rows=5, cols=5, active_prob=0.55, min_active=6):
         if active_count >= min_active:
             return grid
 
+def log_game(p1_name, p2_name, winner, score1, score2, stats, filename: str | Path = "results/game_log.csv"):
+    file_path = Path(filename)
+    write_header = not file_path.exists()
+
+    with file_path.open("a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        if write_header:
+            writer.writerow([
+                "player1", "player2", "winner", "score1", "score2",
+                "total_moves", "p1_avg_ms", "p2_avg_ms", "move_history"
+            ])
+        writer.writerow([
+            p1_name,
+            p2_name,
+            winner,
+            score1,
+            score2,
+            len(stats["moves"]),
+            round(stats["p1_avg_ms"], 2),
+            round(stats["p2_avg_ms"], 2),
+            "-".join(stats["moves"]),
+        ])
 
 #deprecated
 '''def tester():
