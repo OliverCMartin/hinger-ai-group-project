@@ -24,12 +24,12 @@ THIS WAS MADE TO FIX AN ISSUE
 its a rough fix, but it was made because getting the top 40 features to work
 withing camera.py was not working because it keep looking in the wrong location because
 of how it wanted to save the class in the original file training and op but this seems
-to fix the issue. 
+to fix the issue.
 '''
 
+import numpy as np
 from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.ensemble import RandomForestClassifier
-import numpy as np
 
 
 class FeatureSelector(BaseEstimator, TransformerMixin):

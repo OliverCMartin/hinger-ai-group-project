@@ -22,7 +22,7 @@ by allowing the selection of the letter you can take a photo,
 and it will crop, rename, sort and save them.
 
 New (4/12): You can now choose between collecting training data
-and independent test data from a new person. Test data is saved separately so it is not 
+and independent test data from a new person. Test data is saved separately so it is not
 accidentally included when training the models.
 '''
 
@@ -30,7 +30,6 @@ from pathlib import Path
 
 import cv2
 from hand_tracking import HandTracker
-
 
 # Change this to your own student ID when collecting training data
 STUDENT_ID = "100515689"

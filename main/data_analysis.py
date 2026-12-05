@@ -16,7 +16,7 @@ Group: A03
 
 - Overview -
 
-This file examines and displays the distribution of images across the 
+This file examines and displays the distribution of images across the
 data images.
 
 Records duplicates, failed detections, and invalid values, and calculates
@@ -31,10 +31,10 @@ import math
 import statistics
 from collections import Counter
 from pathlib import Path
-import matplotlib.pyplot as plt
 
 #for making the top 40 data models
 import joblib
+import matplotlib.pyplot as plt
 import numpy as np
 
 # Initialising constants.
@@ -63,7 +63,7 @@ def load_dataset():
 
             for column in FEATURE_COLUMNS:
                 # Making sure the column exists and it has a valid value
-                if column in row and row[column]:
+                if row.get(column):
                     value = float(row[column])
 
                     # Making sure the value is finite
@@ -342,5 +342,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
-

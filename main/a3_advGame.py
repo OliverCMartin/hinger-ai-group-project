@@ -187,7 +187,7 @@ def play(state, agent1, agent2, camera, tracker, data, labels, gui):
 
 def run_app():
     print("Loading ASL dataset and initializing camera + GUI...")
-    camera = cv2.VideoCapture(0)
+    camera = cv2.VideoCapture(1)
     if not camera.isOpened():
         print("Error: Camera could not be opened.")
         return
@@ -228,7 +228,7 @@ def generate_board(rows=5, cols=5, active_prob=0.55, min_active=6):
 
 
 #deprecated
-def tester():
+'''def tester():
 
     state = State(generate_board())
     agent1 = Agent("AI_Agent")
@@ -238,7 +238,7 @@ def tester():
     if result is not None:
         winner, score = result
         print(f"\nGame Over! Winner: {winner} with Score: {score}")
-
+'''
 
 if __name__ == "__main__":
     run_app()

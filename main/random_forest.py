@@ -29,6 +29,7 @@ because it would make a good comparison.
 
 from sklearn.ensemble import RandomForestClassifier
 
+
 def train_classifier(X_train, y_train, **parameters):
     # Default settings for the Random Forest
     parameters.setdefault("n_estimators", 100) # Best estimators for the tested dataset was 150.

@@ -21,12 +21,11 @@ THIS WAS MADE TO FIX AN ISSUE
 its a rough fix, but it was made because getting the top 40 features to work
 withing camera.py was not working because it keep looking in the wrong location because
 of how it wanted to save the class in the original file training and op but this seems
-to fix the issue. 
+to fix the issue.
 '''
 
-from sklearn.base import BaseEstimator, ClassifierMixin
-
 from knn import knn_prediction
+from sklearn.base import BaseEstimator, ClassifierMixin
 
 
 class KNNModel(BaseEstimator, ClassifierMixin):

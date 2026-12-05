@@ -128,10 +128,7 @@ class State:
             [0, 0, 0, 0, 0]
         ]
 
-        if self.grid == terminal:
-            return True
-        else:
-            return False
+        return self.grid == terminal
 
 
 
@@ -142,7 +139,7 @@ def tester():
         [1, 1, 0, 0, 0],
         [0, 0, 1, 1, 1],
         [0, 0, 0, 1, 1],
-        [0, 0, 0, 0, 1]
+        [0, 0, 0, 0, 1],
     ]
     sa = State(s1_grid)
     print(sa)                   # should print formatted grid
