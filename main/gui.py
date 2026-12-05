@@ -29,6 +29,7 @@ from PIL import Image, ImageTk
 class HingerGUI:
 
     def __init__ (self):
+        # literally all of this has been moved elsewhere since
         # creates self.root = tk.Tk(), sets the title, builds left frame
         # (5x5 grid of tk.Labels, score labels, turn label)
         # and the right frame (one tk.Label for the webcam feed)
@@ -41,103 +42,13 @@ class HingerGUI:
 
         self.closed = False
         self.root.protocol("WM_DELETE_WINDOW", self.close)
-
         self.current_photo = None
 
-        self.gameContainer = tk.Frame(self.root, bg="azure")
-        self.gameContainer.pack(fill="both", expand=True)
-
-        self.gameFrame = tk.Frame(
-            self.gameContainer,
-            bg="azure"
-        )
-        self.gameFrame.pack(side="left", padx=20, pady=20)
-
-        self.camFrame = tk.Frame(
-            self.gameContainer,
-            bg="azure"
-        )
-        self.camFrame.pack(side="right", fill="both", expand=True,
-                            padx=20, pady=20)
-
-        self.score1Label = tk.Label(
-            self.gameFrame,
-            text="Player 1: 0", # should prob change these to reflect player type, as in Player, AI instead of player 1&2
-            font=("Arial", 32),
-            bg="azure"
-        )
-        self.score1Label.grid(row=0, column=0, columnspan=2, pady=10)
-
-        self.score2Label = tk.Label(
-            self.gameFrame,
-            text="Player 2: 0",
-            font=("Arial", 32),
-            bg="azure"
-        )
-        self.score2Label.grid(row=0, column=3, columnspan=2, pady=10)
-
-        self.cells = []
-
-        for row in range(5):
-            cellRow = []
-
-            for col in range(5):
-                cell = tk.Label(
-                    self.gameFrame,
-                    text="",
-                    width=4,
-                    height=2,
-                    relief="solid",
-                    borderwidth=5,
-                    font=("Arial", 32),
-                    bg="white"
-                )
-
-                cell.grid(row=row + 1, column=col, padx=5, pady=5)
-                cellRow.append(cell)
-
-            self.cells.append(cellRow)
-
-        self.turnLabel = tk.Label(
-            self.gameFrame,
-            text="Player 1's turn",
-            font=("Arial", 48, "bold"),
-            bg="azure"
-        )
-
-        self.turnLabel.grid(
-            row=6,
-            column=0,
-            columnspan=5,
-            pady=20
-        )
-
-        self.predictionLabel = tk.Label(
-            self.camFrame,
-            text = "Predicted Letter",
-            font=("Arial", 32)
-        )
-        self.predictionLabel.pack(pady=10)
-
-        self.progress = ttk.Progressbar(
-            self.camFrame,
-            orient="horizontal",
-            length=400,
-            mode="determinate",
-            maximum=1500 #guess 1500ms for 1.5s timer??? change to 90 for 60hz monitor? 1.5*60=90
-        )
-        self.progress.pack(pady=10)
-
-        self.camLabel = tk.Label(
-            self.camFrame,
-            bg="black",
-        )
-        self.camLabel.pack(pady=10)
-
         self.menu_done = tk.BooleanVar(value=False)
-        self._build_menu()
-
         self.end_action = tk.StringVar(value="")
+
+        self._build_menu()
+        self._build_game()
         self._build_game_over()
 
     def update_board(self, state, score1, score2, turn_text, last_move=None):
@@ -202,6 +113,114 @@ class HingerGUI:
         except tk.TclError:
             pass
         #closes the window when the game is quit
+
+    def _build_game(self):
+        self.gameContainer = tk.Frame(self.root, bg="azure")
+
+        self.gameFrame = tk.Frame(
+            self.gameContainer,
+            bg="azure"
+        )
+        self.gameFrame.pack(side="left", padx=20, pady=20)
+
+        self.camFrame = tk.Frame(
+            self.gameContainer,
+            bg="azure"
+        )
+        self.camFrame.pack(side="right", fill="both", expand=True,
+                            padx=20, pady=20)
+
+        self.score1Label = tk.Label(
+            self.gameFrame,
+            text="Player 1: 0",
+            font=("Arial", 32),
+            bg="azure"
+        )
+        self.score1Label.grid(row=0, column=0, columnspan=2, pady=10)
+
+        self.score2Label = tk.Label(
+            self.gameFrame,
+            text="Player 2: 0",
+            font=("Arial", 32),
+            bg="azure"
+        )
+        self.score2Label.grid(row=0, column=3, columnspan=2, pady=10)
+
+        self.cells = []
+
+        for row in range(5):
+            cellRow = []
+
+            for col in range(5):
+                cell = tk.Label(
+                    self.gameFrame,
+                    text="",
+                    width=4,
+                    height=2,
+                    relief="solid",
+                    borderwidth=5,
+                    font=("Arial", 32),
+                    bg="white"
+                )
+
+                cell.grid(row=row + 1, column=col, padx=5, pady=5)
+                cellRow.append(cell)
+
+            self.cells.append(cellRow)
+
+        self.turnLabel = tk.Label(
+            self.gameFrame,
+            text="Player 1's turn",
+            font=("Arial", 48, "bold"),
+            bg="azure"
+        )
+
+        self.turnLabel.grid(
+            row=6,
+            column=0,
+            columnspan=5,
+            pady=20
+        )
+
+        self.predictionLabel = tk.Label(
+            self.camFrame,
+            text = "Predicted Letter",
+            font=("Arial", 32)
+        )
+        self.predictionLabel.pack(pady=10)
+
+        self.progress = ttk.Progressbar(
+            self.camFrame,
+            orient="horizontal",
+            length=400,
+            mode="determinate",
+            maximum=1500 #guess 1500ms for 1.5s timer
+        )
+        self.progress.pack(pady=10)
+
+        self.camLabel = tk.Label(
+            self.camFrame,
+            bg="black",
+        )
+        self.camLabel.pack(pady=10)
+
+
+    def show_game(self, show_camera=True):
+            self.menuFrame.pack_forget()
+            self.gameOverFrame.pack_forget()
+
+            self.gameFrame.pack_forget()
+            self.camFrame.pack_forget()
+
+            if show_camera:
+                self.gameFrame.pack(side="left", padx=20, pady=20)
+                self.camFrame.pack(side="right", fill="both", expand=True, padx=20, pady=20)
+            else:
+                #if no camera center board
+                self.gameFrame.pack(expand=True)
+
+            self.gameContainer.pack(fill="both", expand=True)
+            self.root.update()
 
     def _build_menu(self):
         #builds the menu ui!
@@ -278,7 +297,6 @@ class HingerGUI:
             return None
 
         self.menuFrame.pack_forget()
-        self.gameContainer.pack(fill="both", expand=True)
         return self.p1_combo.get(), self.p2_combo.get()
 
     def _build_game_over(self):
@@ -324,26 +342,23 @@ class HingerGUI:
             menu_btn.grid(row=2, column=1, padx=20)
 
     def show_winner(self, winner, score1, score2):
-        title_text = "It's a Draw!" if winner == "Draw" else f"{winner} wins!"
-        self.winnerLabel.config(text=title_text)
-        self.endScoreLabel.config(text=f"END SCORE: {score1} - {score2}")
+            title_text = "It's a Draw!" if winner == "Draw" else f"{winner} wins!"
+            self.winnerLabel.config(text=title_text)
+            self.endScoreLabel.config(text=f"END SCORE: {score1} - {score2}")
 
-        self.gameContainer.pack_forget()
-        self.gameOverFrame.pack(fill="both", expand=True)
+            self.gameContainer.pack_forget()
+            self.gameOverFrame.pack(fill="both", expand=True)
 
-        self.end_action.set("")
-        self.root.wait_variable(self.end_action)
+            self.end_action.set("")
+            self.root.wait_variable(self.end_action)
 
-        if self.closed:
-            return None
+            if self.closed:
+                return None
 
-        action = self.end_action.get()
-        self.gameOverFrame.pack_forget()
+            action = self.end_action.get()
+            self.gameOverFrame.pack_forget()
 
-        if action == "again":
-            self.gameContainer.pack(fill="both", expand=True)
-
-        return action
+            return action
 
     #deprecated
     def test_board(self):

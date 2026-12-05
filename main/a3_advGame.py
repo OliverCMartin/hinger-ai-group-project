@@ -15,7 +15,7 @@ Group: A03
 100515689
 
 - Overview -
-this program along with a3_game.py control the game loop. keeps scores, alternates turns, validates moves, ends the game etc.
+this program along with a3_game.py control the game loop. keep scores, alternate turns, validate moves, ends the game etc.
 
 '''
 
@@ -132,6 +132,7 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
             move = get_move(camera, tracker, data, labels, gui)
         else:
             print(f"{current_agent.name} is thinking...")
+            time.sleep(0.2)
             print()
 
             move = current_agent.next_move(state, current_mode)
@@ -218,8 +219,10 @@ def run_app():
             p1_choice, p2_choice = selection
             player1 = create_player(p1_choice, 1)
             player2 = create_player(p2_choice, 2)
+            has_human = "Human" in (p1_choice, p2_choice)
 
             while not gui.closed:
+                gui.show_game(show_camera=has_human)
                 state = State(generate_board())
                 winner, score1, score2 = play(
                     state, player1, player2, camera, tracker, data, labels, gui
