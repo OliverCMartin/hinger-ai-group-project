@@ -54,7 +54,7 @@ def play(state, agent1=None, agent2=None):
                 print(".", end="", flush=True)
 
             print()
-            move = current_agent.next_move(state, "minimax")
+            move = current_agent.next_move(state, "minimax")[0]
 
 
             if isinstance(move, tuple):
