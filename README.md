@@ -142,7 +142,14 @@ python main/a3_advGame.py
 
 ## 7. Using the System
 
-[Once the game is made can someone come back here and just put a quick demo on how to use it]
+Once a3_advGame.py is run, the menu will appear.
+Using the drop-downs you can choose the types of the two players (human or one of the 3 AI algorithms). 
+Then when ready to start press the Play button and the game board and camera will appear.
+For human turns: Choose one of the active cells on the board to remove - active cells have a letter in them. 
+To input your choice, hold the ASL sign that corresponds to the letter in the cell up to the camera for a few seconds.
+The ASL sign for Z can be used to end the game early.
+The AIs take their turns automatically with no human input needed.
+Once the game has ended, you can either press Menu to return to the menu and be able to change the player types or press Again to play again with the same player types.
 
 ## 8. Known Limitations
 
