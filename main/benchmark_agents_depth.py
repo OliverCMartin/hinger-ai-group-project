@@ -37,7 +37,7 @@ GAMES_PER_DEPTH = 100
 BASELINE = (Agent("Baseline (Depth 2)", depth=2), "alphabeta")
 CSV_PATH = Path("results/depth-comparison.csv")
 
-
+# tests alpha-beta across multiple search depths against fixed baseline and writes results to CSV
 def run_depth_sweep():
     CSV_PATH.parent.mkdir(parents=True, exist_ok=True)
 

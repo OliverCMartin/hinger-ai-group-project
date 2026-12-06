@@ -15,11 +15,11 @@ Group: A03
 100515689
 
 - Overview -
-Runs the full GUI-driven Hinger game with real-time ASL hand-sign input.
-- Integrates the Tkinter GUI, webcam hand tracking, and k-NN gesture recognition (1.5s hold-to-confirm)
-- Supports Human and AI matchups (Minimax, Alpha-Beta, Monte Carlo) on randomly generated 5x5 boards
-- Controls the game loop, move validation, Hinger bonus/cost scoring, and win/draw detection
-- Logs match outcomes, average move times, and move history to CSV for performance analysis
+
+- Integrates GUI, hand tracking, kNN hand sign recognition with 1.5 second hold to confirm timer
+- Supports any combination of human and AI players (Minimax, Alpha-Beta, Monte Carlo) on a randomly generated 5x5 board
+- Controls game loop, move validation, scoring, and win/draw detection
+- logs match history to csv file (players, scores, outcome, move count, avg move time, move history)
 
 RUN THIS FILE TO PLAY!!
 '''
@@ -38,7 +38,7 @@ from gui import HingerGUI
 from hand_tracking import HandTracker
 from knn import knn_prediction, load_dataset
 
-
+# returns true if not active cells remain on the board
 def game_over(state):
     for row in state.grid:
         for cell in row:
@@ -46,7 +46,7 @@ def game_over(state):
                 return False
     return True
 
-
+# captures webcam frames and returns corresponding letter after it is held for 1.5 seconds
 def get_move(camera, tracker, data, labels, gui):
     previous_prediction = None
     hold_start = None
@@ -102,13 +102,13 @@ MODE_MAP = {
     "Monte Carlo": "montecarlo",
 }
 
-
+# returns an (agent, mode) tuple for ai selections or (none, none) for human players
 def create_player(choice, player_num):
     if choice == "Human":
         return None, None
     return Agent(f"Player {player_num} ({choice})"), MODE_MAP[choice]
 
-
+# runs a single match loop, manages turns, validates moves, handles scoring and times moves for stats
 def play(state, player1, player2, camera, tracker, data, labels, gui):
     agent1, mode1 = player1
     agent2, mode2 = player2
@@ -206,7 +206,7 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
     }
     return winner, score1, score2, stats
 
-
+# initialises the camera, asl dataset, gui then manages the menu, game and game-over screens
 def run_app():
     print("Loading ASL dataset and initializing camera + GUI...")
     camera = cv2.VideoCapture(0)
@@ -250,6 +250,7 @@ def run_app():
         camera.release()
         gui.close()
 
+# generates random 5x5 starting board containing at least the minimum num of active cells
 def generate_board(rows=5, cols=5, active_prob=0.55, min_active=6):
     while True:
         grid = [
@@ -260,6 +261,7 @@ def generate_board(rows=5, cols=5, active_prob=0.55, min_active=6):
         if active_count >= min_active:
             return grid
 
+# appends match outcomes, average move times and move history to a csv file
 def log_game(p1_name, p2_name, winner, score1, score2, stats, filename: str | Path = "results/game_log.csv"):
     file_path = Path(filename)
     file_path.parent.mkdir(parents=True, exist_ok=True)
@@ -284,18 +286,6 @@ def log_game(p1_name, p2_name, winner, score1, score2, stats, filename: str | Pa
             "-".join(stats["moves"]),
         ])
 
-#deprecated
-'''def tester():
-
-    state = State(generate_board())
-    agent1 = Agent("AI_Agent")
-
-
-    result = play(state, agent1, None)
-    if result is not None:
-        winner, score = result
-        print(f"\nGame Over! Winner: {winner} with Score: {score}")
-'''
 
 if __name__ == "__main__":
     run_app()

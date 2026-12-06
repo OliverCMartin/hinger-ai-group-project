@@ -33,14 +33,8 @@ from PIL import Image, ImageTk
 
 class HingerGUI:
 
+    #initialises tkinter window, control variables, and all 3 screen frames
     def __init__ (self):
-        # literally all of this has been moved elsewhere since
-        # creates self.root = tk.Tk(), sets the title, builds left frame
-        # (5x5 grid of tk.Labels, score labels, turn label)
-        # and the right frame (one tk.Label for the webcam feed)
-        # progress bar for webcam feed
-        # & letter prediction! label \o/
-        # call self.root.update()
         self.root = tk.Tk()
         self.root.title("Hinger Game")
         self.root.geometry("1920x1080")
@@ -56,6 +50,7 @@ class HingerGUI:
         self._build_game()
         self._build_game_over()
 
+    # refreshes grid, player scores, turn indicator, and highlights last move
     def update_board(self, state, score1, score2, turn_text, last_move=None):
 
         self.score1Label.config(text=f"Player 1: {score1}")
@@ -85,7 +80,7 @@ class HingerGUI:
 
         self.root.update()
 
-
+    # updates webcam feed label, predicted letter, and letter confirmation progress bar
     def update_camera(self, display_frame, prediction="", elapsed=0):
         if self.closed:
             return
@@ -106,9 +101,7 @@ class HingerGUI:
 
         self.root.update()
 
-        # takes display_frame straight from get_move in a3_advGame.py, converts it from BGR to RGB
-        # -> ImageTk.PhotoImage, sets it on the webcam tk.Label, and calls self.root.update()
-
+    # marks gui as closed, unblocks any waiting for tkinter variables, then closes window
     def close(self):
         try:
             self.closed = True
@@ -117,8 +110,8 @@ class HingerGUI:
             self.root.destroy()
         except tk.TclError:
             pass
-        #closes the window when the game is quit
 
+    # builds game screen with grid, score and turn labels, webcam, letter prediction label, progress bar
     def _build_game(self):
         self.gameContainer = tk.Frame(self.root, bg="azure")
 
@@ -209,7 +202,7 @@ class HingerGUI:
         )
         self.camLabel.pack(pady=10)
 
-
+    # displays game screen, only shows camera frame for human matches
     def show_game(self, show_camera=True):
             self.menuFrame.pack_forget()
             self.gameOverFrame.pack_forget()
@@ -227,6 +220,7 @@ class HingerGUI:
             self.gameContainer.pack(fill="both", expand=True)
             self.root.update()
 
+    # builds setup menu with player type dropdowns and a play button
     def _build_menu(self):
         #builds the menu ui!
         options = ["Human", "Minimax", "Alphabeta", "Monte Carlo"]
@@ -291,6 +285,7 @@ class HingerGUI:
         )
         play_btn.grid(row=2, column=2, padx=30)
 
+    # shows the setup menu and waits until user confirms player selection (plays)
     def show_menu(self):
         #shows the menu!
         self.gameContainer.pack_forget()
@@ -304,6 +299,7 @@ class HingerGUI:
         self.menuFrame.pack_forget()
         return self.p1_combo.get(), self.p2_combo.get()
 
+    # shows game over screen with winner label, final score and buttons for rematch or menu
     def _build_game_over(self):
             self.gameOverFrame = tk.Frame(self.root, bg="azure")
 
@@ -346,6 +342,7 @@ class HingerGUI:
             )
             menu_btn.grid(row=2, column=1, padx=20)
 
+    # displays the game over screen and returns the users chosen action (rematch/back to menu)
     def show_winner(self, winner, score1, score2):
             title_text = "It's a Draw!" if winner == "Draw" else f"{winner} wins!"
             self.winnerLabel.config(text=title_text)
@@ -365,45 +362,11 @@ class HingerGUI:
 
             return action
 
-    #deprecated
-    def test_board(self):
-
-        #s ample board state
-        test_state = [
-            ["A", "B", "C", "D", "E"],
-            ["F", "G", "H", "I", "J"],
-            ["K", "L", "M", "N", "O"],
-            ["P", "Q", "R", "S", "T"],
-            ["U", "V", "W", "X", "Y"]
-        ]
-
-        for row in range(5):
-            for col in range(5):
-
-                self.cells[row][col].config(
-                    text=test_state[row][col],
-                    width=4,
-                    height=2,
-                    font=("Arial", 32),
-                    bg="white"
-                )
-
-        # highlight a sample cell
-        self.cells[2][2].config(bg="firebrick1")
-
-        # change spacing between cells
-        for row in range(5):
-            for col in range(5):
-                self.cells[row][col].grid(
-                    padx=5,
-                    pady=5
-                )
-
-        self.root.update()
-
-
 if __name__ == "__main__":
     app = HingerGUI()
+
+    # !!uncomment to test different frames/screens
+
     #game UI
     #app.root.mainloop()
 

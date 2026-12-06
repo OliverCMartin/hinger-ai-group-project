@@ -33,6 +33,7 @@ NUM_GAMES = 100
 OUTPUT_NAME = "alphabeta-vs-montecarlo"
 OVERWRITE = True
 
+# runs a single AI vs AI match without gui and returns winner, scores and move timings
 def play_headless(state, player1, player2):
     agent1, mode1 = player1
     agent2, mode2 = player2
@@ -90,6 +91,7 @@ def play_headless(state, player1, player2):
     }
     return winner, score1, score2, stats
 
+# runs a sample of matches with alternated starting turns and logs the results to CSV
 def run_benchmark():
     csv_path = Path("results") / f"{OUTPUT_NAME}.csv"
     csv_path.parent.mkdir(parents=True, exist_ok=True)
