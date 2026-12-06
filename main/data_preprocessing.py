@@ -106,7 +106,7 @@ def main():
 
     save_dataset(cleaned_rows)
 
-    print("Cleaned dataset saved!")
+    print("Cleaned dataset saved")
 
 
 main()
