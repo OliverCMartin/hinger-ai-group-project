@@ -19,7 +19,7 @@ Group: A03
 Controls the agents that play the game
 Contains 3 different game playing algorithms that can be chosen to use in the game:
 Minimax, Alpha-Beta Pruning and Monte Carlo Tree Search (MCTS)
-Uses the chosen algorithm to choose its next best move
+Uses a chosen algorithm to choose its next best move
 
 '''
 
@@ -30,17 +30,17 @@ from a1_state import State  # noqa: F401
 
 
 class Agent:
-    def __init__(self, name, depth=3):
+    def __init__(self, name="A03", depth=3, modes=["minimax", "alphabeta", "montecarlo"]):
         self.name = name
         self.depth = depth
-        self.modes = ["minimax", "alphabeta", "montecarlo"]
+        self.modes = modes
 
 
     def __str__(self):
-        return f"Agent: {self.name}, Modes: {self.modes}"
+        return f"Agent: {self.name}, Depth: {self.depth}, Modes: {self.modes}"
 
 
-    def minimax(self, state, depth, isMaximising, score_diff):
+    def minimax(self, state, depth, isMax, score_diff):
 
         if depth == self.depth or state.isTerminal(): #check if state is terminal or max depth reached
             return score_diff, 1
@@ -48,7 +48,7 @@ class Agent:
         moves = state.successorsWithMoves() #get all possible moves and info
         total_nodes = 1
 
-        if isMaximising:
+        if isMax:
             best = float('-inf')
             for mv in moves:
                 child = mv[1] #make copy of chosen state
@@ -64,7 +64,7 @@ class Agent:
             for mv in moves:
                 child = mv[1]
                 child_score = score_diff - mv[2] #minus for second player as using score difference
-                score, child_nodes = self.minimax(child, depth+1, True, child_score) #swapping to maximising
+                score, child_nodes = self.minimax(child, depth+1, True, child_score) #call minimax, swapping to maximising
                 best = min(best, score)
                 total_nodes += child_nodes
 
@@ -118,7 +118,7 @@ class Agent:
         children = {}
         visits = {}
         total_score = {}
-        bias = 1
+        bias = math.sqrt(2) #common value used for bias
 
         for i in range(5000):
             state = root_state
@@ -134,19 +134,20 @@ class Agent:
 
                 for child in children[state]: #loop through current state's children
 
-                    if visits.get(child, 0) == 0:
-                        ucb = float('inf')
+                    if visits.get(child, 0) == 0: #if child has no visits set ucb to inf, otherwise calculate ucb score
+                        ucb = float('inf') 
                     else:
                         exploit = total_score[child] / visits[child]
                         explore = math.sqrt(math.log(visits[state])/visits[child])
                         ucb = exploit + bias * explore
 
-                    if ucb > best_ucb: #keep highest ucb score and corresponding child
+                    if ucb > best_ucb: #keep child with highest ucb score
                         best_ucb = ucb
                         best_child = child
 
                 if best_child is None:
                     break
+                
                 state = best_child
                 path.append(state)
 
@@ -154,7 +155,7 @@ class Agent:
             moves = state.successorsWithMoves()
 
             if state not in children:
-                children[state] = [mv[1] for mv in moves] #add children of current state to the tree
+                children[state] = [mv[1] for mv in moves] #add the current state and its children to the tree
 
                 if children[state]:
                     state = random.choice(children[state]) #choose random child from current state for beginning of simulation
@@ -162,11 +163,12 @@ class Agent:
 
             #simulation
             depth = len(path) - 1
-            isMax = (depth % 2 == 0) #using the length of the path taken to make sure isMax is correct
+            isMax = (depth % 2 == 0) #using the current length of the path taken to make sure isMax is correct
 
+            #random play through until game ends
             while not state.isTerminal():
                 move_list = list(state.successorsWithMoves())
-                mv = random.choice(move_list) #choose a random possible move
+                mv = random.choice(move_list)
 
                 state = mv[1]
 
@@ -187,6 +189,7 @@ class Agent:
 
         best_child = max(children[root_state], key=lambda child: visits.get(child, 0))
 
+        #total the nodes visited
         total_visits = 0
         for i in visits:
             total_visits += visits[i]
@@ -201,6 +204,7 @@ class Agent:
         originalState = state #save the current state
         moves = state.successorsWithMoves()
 
+        #check which algorithm the agent is using
         if mode == "montecarlo":
             best_child, nodes_visited = self.mcts(state, 0)
 
@@ -210,11 +214,8 @@ class Agent:
 
         else:
             for mv in moves:
-                #print("--------------------------------")
-                #print("Removing:", mv[0])
-                #print("Cost:", mv[2])
                 child = mv[1]
-                if mode == "minimax": #check which algorithm the agent is using
+                if mode == "minimax": 
                     endScore, nodes_visited = self.minimax(child, 0, False, mv[2])
                 elif mode == "alphabeta":
                     endScore, nodes_visited = self.alphabeta(child, 0, False, mv[2], float('-inf'), float('inf'))
@@ -222,10 +223,6 @@ class Agent:
                     raise ValueError(f"Unknown mode: {mode}")
 
                 state = originalState #restore the state
-
-                #print("Best next score:", endScore)
-                #print("Current best score:", bestScore)
-                #print("Current best move:", bestMove)
 
                 if endScore > bestScore: #change best score and move if a better one is found
                     bestScore = endScore

@@ -17,7 +17,7 @@ Group: A03
 - Overview -
 
 Performance measuring for the agent algorithms
-Includes time taken, nodes explored, etc.
+Includes time taken and number of nodes explored
 
 '''
 
@@ -27,11 +27,12 @@ from a2_agent import Agent
 
 
 def main():
-    mm_agent = Agent("Minimax")
+    #initialise an agent of each type
+    mm_agent = Agent("Minimax") 
     ab_agent = Agent("Alpha-Beta")
     mcts_agent = Agent("Monte Carlo")
 
-    s1_grid = [
+    s1_grid = [ #initialise a basic grid to test
             [1, 1, 0, 0, 1],
             [1, 1, 0, 0, 0],
             [0, 0, 1, 1, 1],
@@ -41,6 +42,7 @@ def main():
     
     sa = State(s1_grid)
 
+    #time how long each agent takes to choose its next move, number of nodes already output by next_move()
     start = time.time()
     mm_move, mm_nodes = mm_agent.next_move(sa, "minimax")
     end = time.time()
@@ -56,6 +58,7 @@ def main():
     end = time.time()
     mcts_time = end - start
 
+    #print results
     print("Grid:")
     print(sa.grid)
     print(mm_agent.name, "found move:", mm_move, "in:", str(mm_time) + "s")
