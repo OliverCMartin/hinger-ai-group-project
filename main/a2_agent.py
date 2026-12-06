@@ -30,8 +30,9 @@ from a1_state import State  # noqa: F401
 
 
 class Agent:
-    def __init__(self, name):
+    def __init__(self, name, depth=3):
         self.name = name
+        self.depth = depth
         self.modes = ["minimax", "alphabeta", "montecarlo"]
 
 
@@ -41,7 +42,7 @@ class Agent:
 
     def minimax(self, state, depth, isMaximising, score_diff):
 
-        if depth == 3 or state.isTerminal(): #check if state is terminal or max depth reached
+        if depth == self.depth or state.isTerminal(): #check if state is terminal or max depth reached
             return score_diff, 1
 
         moves = state.successorsWithMoves() #get all possible moves and info
@@ -72,7 +73,7 @@ class Agent:
 
     def alphabeta(self, state, depth, isMax, score_diff, alpha, beta):
 
-        if depth == 3 or state.isTerminal(): #check if state is terminal or max depth reached
+        if depth == self.depth or state.isTerminal(): #check if state is terminal or max depth reached
             return score_diff, 1
 
         moves = state.successorsWithMoves() #get all possible moves and info
@@ -94,7 +95,7 @@ class Agent:
                     break
 
             return best, total_nodes
-        
+
         else:
             best = float('inf')
             for mv in moves:
@@ -119,7 +120,7 @@ class Agent:
         total_score = {}
         bias = 1
 
-        for i in range(0, 5000):
+        for i in range(5000):
             state = root_state
             moves = state.successorsWithMoves()
             path = [state]
@@ -190,7 +191,7 @@ class Agent:
         for i in visits:
             total_visits += visits[i]
 
-        return best_child, total_visits     
+        return best_child, total_visits
 
 
     def next_move(self, state, mode):
@@ -220,7 +221,7 @@ class Agent:
                 else:
                     raise ValueError(f"Unknown mode: {mode}")
 
-                state = originalState #restore the state 
+                state = originalState #restore the state
 
                 #print("Best next score:", endScore)
                 #print("Current best score:", bestScore)

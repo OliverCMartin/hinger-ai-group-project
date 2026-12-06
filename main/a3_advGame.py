@@ -15,8 +15,13 @@ Group: A03
 100515689
 
 - Overview -
-this program along with a3_game.py control the game loop. keep scores, alternate turns, validate moves, ends the game etc.
+Runs the full GUI-driven Hinger game with real-time ASL hand-sign input.
+- Integrates the Tkinter GUI, webcam hand tracking, and k-NN gesture recognition (1.5s hold-to-confirm)
+- Supports Human and AI matchups (Minimax, Alpha-Beta, Monte Carlo) on randomly generated 5x5 boards
+- Controls the game loop, move validation, Hinger bonus/cost scoring, and win/draw detection
+- Logs match outcomes, average move times, and move history to CSV for performance analysis
 
+RUN THIS FILE TO PLAY!!
 '''
 
 
@@ -43,10 +48,6 @@ def game_over(state):
 
 
 def get_move(camera, tracker, data, labels, gui):
-
-    print("\n[Human Turn] Show your ASL sign to the camera.")
-    print("Press 'ENTER' to lock in your move, or 'Q' to quit/resign.")
-
     previous_prediction = None
     hold_start = None
     hold_duration = 1.5
@@ -128,9 +129,6 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
         if gui.closed:
             break
 
-        print("\nCurrent grid:")
-        print(state)
-
         turn_text = f"Player {current_player}'s turn"
         gui.update_board(state, score1, score2, turn_text, last_move)
 
@@ -138,9 +136,6 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
         if current_agent is None:
             move = get_move(camera, tracker, data, labels, gui)
         else:
-            print(f"{current_agent.name} is thinking...")
-            print()
-
             move = current_agent.next_move(state, current_mode)[0]
 
             if isinstance(move, tuple):
@@ -175,8 +170,6 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
         bonus = 100 if state.isHinger(row, col) else 0
         points = bonus - cost
 
-        print(f"Move played: {move} | Points for move: {points}")
-
         state.move(move)
         move_history.append(move.upper())
         if current_player == 1:
@@ -194,9 +187,6 @@ def play(state, player1, player2, camera, tracker, data, labels, gui):
             score2 += points
             current_player = 1
             current_agent, current_mode = agent1, mode1
-
-        print(f"AI Score: {score1} | Human Score: {score2}")
-        print("-----------------------------")
 
     if winner is None:
         if score1 > score2:
@@ -251,8 +241,6 @@ def run_app():
 
                 log_game(p1_choice, p2_choice, winner, score1, score2, stats)
 
-                print(f"\nGame Over! Winner: {winner} | Scores: {score1} - {score2}")
-
                 action = gui.show_winner(winner, score1, score2)
                 if action != "again":
                     break
@@ -274,6 +262,7 @@ def generate_board(rows=5, cols=5, active_prob=0.55, min_active=6):
 
 def log_game(p1_name, p2_name, winner, score1, score2, stats, filename: str | Path = "results/game_log.csv"):
     file_path = Path(filename)
+    file_path.parent.mkdir(parents=True, exist_ok=True)
     write_header = not file_path.exists()
 
     with file_path.open("a", newline="", encoding="utf-8") as f:

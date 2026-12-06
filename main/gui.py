@@ -15,7 +15,12 @@ Group: A03
 100515689
 
 - Overview -
-HingerGUI class provides a GUI for easy visualisation of the game state.
+HingerGUI class provides a multi screen tkinter gui for visualising and controlling the hinger game.
+Displays a set up menu to configure human or ai players
+Renders the 5x5 game board, player scores, turn indicator and highlights last move
+Integrates optional camera panel with letter predictions displayed and a hold to confirm progress bar
+for matches containing human player, otherwise disabled and game board is centered
+Provides game over screen with final scores and quick rematch and menu buttons for navigation
 
 '''
 

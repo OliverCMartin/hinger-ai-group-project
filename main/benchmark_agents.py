@@ -1,3 +1,25 @@
+'''
+
+Hinger Project
+Coursework 001 for: CMP-7058A Artificial Intelligence
+
+- Group -
+
+Group: A03
+
+- Authors -
+
+100511209
+100515773
+100485591
+100515689
+
+- Overview -
+Benchmarking program for running a sample of games using 2 agents with statistics saved to a csv file.
+Alternates starting positions to account for 1st move advantage.
+Utilises headless version of game loop to save on resources/time.
+'''
+
 import time
 from pathlib import Path
 

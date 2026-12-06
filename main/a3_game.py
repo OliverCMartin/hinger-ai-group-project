@@ -15,8 +15,10 @@ Group: A03
 100515689
 
 - Overview -
-this program along with a3_advGame.py control the game loop. keeps scores, alternates turns, validates moves, ends the game etc.
-
+Implements the core console-based game loop:
+- Manages turn switching between human and AI players
+- Validates player moves, updates the game state, and calculates player points
+- Detects game-over conditions and reports final scores and the winner
 '''
 
 import time

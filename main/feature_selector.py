@@ -22,7 +22,7 @@ what coordinates are the most useful for recognising the ASL letters.
 
 THIS WAS MADE TO FIX AN ISSUE
 its a rough fix, but it was made because getting the top 40 features to work
-withing camera.py was not working because it keep looking in the wrong location because
+within camera.py was not working because it kepg looking in the wrong location because
 of how it wanted to save the class in the original file training and op but this seems
 to fix the issue.
 '''

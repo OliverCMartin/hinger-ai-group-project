@@ -16,8 +16,7 @@ Group: A03
 
 - Overview -
 Controls game state: making a move, detecting regions, hingers, generates possible next states
-for the agent class and calculates the cost of a move.
-
+for the agent class, calculates the cost of a move and provides a check for terminal state.
 '''
 
 import copy
@@ -147,6 +146,7 @@ def tester():
     print(sa.isHinger(2, 2))    # should return true
     print(sa.isHinger(0, 0))    # should return false
     print(sa.getMoveCost(3,4))  # should return a cost of 4
+    print(sa.isTerminal())      # should be false
 
 if __name__ == "__main__":
     tester()
