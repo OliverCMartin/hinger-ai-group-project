@@ -45,9 +45,13 @@ The project uses Python 3.12.
 
 The following Python libraries are required:
 
-- OpenCV (`opencv-python`)
-- MediaPipe (`mediapipe`)
-- NumPy (`numpy`)
+- OpenCV ('opencv-python')
+- MediaPipe ('mediapipe')
+- NumPy ('numpy')
+- sklearn ('scikit-learn')
+- joblib ('joblib')
+- tkinter ('tkinter')
+- PIL ('PIL')
 - [Guys add any libraries that you used.]
 
 A webcam is required for image collection and live hand gesture recognition.
